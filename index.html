@@ -240,7 +240,7 @@ body.reg-open .topbar,body.reg-open .bottomnav{display:none}
 }
 .sub{margin-top:6px;font-size:13px;line-height:1.6;color:var(--muted)}
 
-#dashboard>.heading,#history>.heading,#wishlist>.heading,#stats>.heading,#settings>.heading{
+#dashboard>.heading,#history>.heading,#wishlist>.heading,#favorites>.heading,#stats>.heading,#settings>.heading{
   position:sticky;top:0;z-index:20;
   background:var(--bg);
   backdrop-filter:none;-webkit-backdrop-filter:none;
@@ -325,11 +325,12 @@ body.reg-open .topbar,body.reg-open .bottomnav{display:none}
 /* Dashboard (Home) */
 #dashboard.active{
   display:flex;flex-direction:column;gap:14px;
-  height:calc(100dvh - 166px - var(--safe-t) - var(--safe-b));
-  min-height:min(400px,calc(100dvh - 166px - var(--safe-t) - var(--safe-b)));
+  height:calc(100dvh - 150px - var(--safe-t) - var(--safe-b));
+  min-height:min(400px,calc(100dvh - 150px - var(--safe-t) - var(--safe-b)));
   min-width:0;
 }
 #dashboard>.heading .sub{display:none}
+#dashboard>.heading{margin-bottom:-10px} /* 他タブと同じ見出し下4pxに合わせる（flex gap14px分を相殺） */
 
 .stats{
   display:grid;grid-template-columns:1fr 1fr;gap:12px;
@@ -386,20 +387,20 @@ body.reg-open .topbar,body.reg-open .bottomnav{display:none}
   grid-template-rows:minmax(0,1fr);
 }
 #dashboard .dashgrid>.panel{
-  display:flex;flex-direction:column;min-height:0;padding:16px;
+  display:flex;flex-direction:column;min-height:0;padding:12px;
 }
 #dashboard .panel-head{margin-bottom:10px}
 #dashboard .panel-head .iconbtn{
-  min-height:36px;padding:0 10px;font-size:12px;border-radius:9px;
+  min-height:28px;padding:0 8px;font-size:11.5px;border-radius:8px;
 }
 .mini-list{
   flex:1;min-height:0;overflow:hidden;
-  display:flex;flex-direction:column;gap:8px;
+  display:flex;flex-direction:column;gap:6px;
 }
 .mini-row{
-  flex:1 1 0;min-height:56px;max-height:104px;
+  flex:1 1 0;min-height:50px;max-height:104px;
   display:flex;align-items:center;gap:10px;
-  padding:7px 10px 7px 7px;
+  padding:5px 10px 5px 6px;
   background:var(--surface-2);
   border:1px solid var(--line);
   border-radius:14px;
@@ -409,7 +410,7 @@ body.reg-open .topbar,body.reg-open .bottomnav{display:none}
 .mini-row.slot:hover{border-color:var(--line-strong);background:var(--surface)}
 .mini-row.slot:active{transform:scale(.99)}
 .mini-thumb{
-  height:80%;aspect-ratio:1/1;width:auto;
+  height:92%;aspect-ratio:1/1;width:auto;
   border-radius:10px;
   overflow:hidden;
   background:var(--surface);
@@ -524,7 +525,7 @@ select.field,.formfield select{
 .record-list{display:grid;gap:11px}
 .record-row{
   position:relative;
-  display:grid;grid-template-columns:80px minmax(0,1fr);
+  display:grid;grid-template-columns:80px minmax(0,1fr) auto;
   gap:15px;align-items:center;
   padding:13px 15px;
   background:var(--surface);
@@ -1049,7 +1050,7 @@ html[data-theme="terminal"] .pill.wanted,html[data-theme="midnight"] .pill.wante
 /* Bottom Navigation (Floating Capsule) */
 .bottomnav{
   position:fixed;z-index:40;left:50%;
-  bottom:calc(5px + var(--safe-b));
+  bottom:calc(0px + var(--safe-b));
   transform:translateX(-50%);
   width:min(520px,calc(100% - 24px));
   display:flex;gap:4px;padding:5px;
@@ -1271,31 +1272,32 @@ html[data-theme="terminal"] .pill.wanted,html[data-theme="midnight"] .pill.wante
   .stat-cost{grid-column:span 1}
 }
 @media(max-width:720px){
-  .dashgrid{grid-template-columns:1fr;grid-template-rows:minmax(0,1.95fr) minmax(0,1.25fr)}
+  .dashgrid{grid-template-columns:1fr;grid-template-rows:minmax(0,1fr) minmax(0,1fr)}
   .master-grid,.formgrid{grid-template-columns:1fr}
   .formfield.full{grid-column:auto}
   .panel,.master-box{border-radius:18px;padding:16px}
   .formfield input:not([type=radio]):not([type=checkbox]),.formfield select,.formfield textarea,.field{font-size:16px}
-  .record-row{grid-template-columns:70px minmax(0,1fr);gap:12px;padding:12px 13px}
+  .record-row{grid-template-columns:70px minmax(0,1fr) auto;gap:12px;padding:12px 13px}
   .thumb{width:70px;height:70px}
 }
 @media(max-height:720px){
   #dashboard.active{gap:clamp(7px,1.8vh,14px)}
+  #dashboard>.heading{margin-bottom:-3px}
   #dashboard .stat{padding:13px 15px;min-height:96px}
   #dashboard .stat-num{margin-top:4px;font-size:30px}
   #dashboard .dashgrid>.panel{padding:12px}
-  #dashboard .panel-head{margin-bottom:6px}
+  #dashboard .panel-head{margin-bottom:8px}
   .mini-list{gap:6px}
   .mini-row{min-height:44px;padding:5px 10px 5px 6px}
-  .mini-thumb{height:80%;aspect-ratio:1/1;width:auto}
+  .mini-thumb{height:92%;aspect-ratio:1/1;width:auto}
 }
 @media(max-width:720px) and (max-height:650px){
-  #dashboard.active{height:calc(100dvh - 150px - var(--safe-t) - var(--safe-b));gap:7px}
+  #dashboard.active{height:calc(100dvh - 138px - var(--safe-t) - var(--safe-b));gap:7px}
   #dashboard .stat{min-height:78px;padding:9px 12px;border-radius:14px}
   #dashboard .stat-label{font-size:10px}
   #dashboard .stat-num{font-size:clamp(25px,6vw,32px);margin-top:2px}
   #dashboard .stat-foot{font-size:10px;margin-top:2px}
-  #dashboard .dashgrid{grid-template-rows:minmax(0,1.8fr) minmax(0,1fr);gap:7px}
+  #dashboard .dashgrid{grid-template-rows:minmax(0,1fr) minmax(0,1fr);gap:7px}
   #dashboard .dashgrid>.panel{padding:9px;border-radius:14px}
   #dashboard .panel-head h3{font-size:12px}
   #dashboard .panel-head .iconbtn{min-height:30px;font-size:10px;padding:0 6px}
@@ -1305,6 +1307,34 @@ html[data-theme="terminal"] .pill.wanted,html[data-theme="midnight"] .pill.wante
 }
 @media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
 
+.top-actions{display:flex;align-items:center;gap:8px}
+.settings-btn{min-width:32px;min-height:38px;padding:0;border:0;background:transparent;box-shadow:none}
+.settings-btn svg{width:18px;height:18px}
+.fav-btn{flex:none;width:28px;height:34px;border:0;background:transparent;color:var(--muted);font-size:19px;line-height:1;display:grid;place-items:center;padding:0}
+.fav-btn.on{color:#f5a301}
+.fav-btn svg{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linejoin:round;stroke-linecap:round}
+.fav-btn.on svg{fill:#f5a301;stroke:#f5a301}
+.fav-btn.mini svg{width:18px;height:18px}
+.fav-btn.detail svg{width:22px;height:22px}
+.fav-btn.card{position:absolute;top:6px;left:8px;z-index:3;color:#fff;text-shadow:0 1px 6px rgba(0,0,0,.55)}
+.fav-btn.mini{width:24px;height:30px;font-size:17px}
+#wishlist>.heading{justify-content:flex-start;gap:8px}
+.wish-toggle-btn{margin-left:auto;min-height:32px;padding:0 8px;font-size:11.5px;white-space:nowrap;gap:4px;align-self:center}
+.wish-toggle-btn svg{width:15px;height:15px;color:var(--accent-ink)}
+.add-fab{position:fixed;z-index:35;right:max(18px,calc((100vw - 1040px)/2 + 18px));bottom:calc(92px + var(--safe-b));width:56px;height:56px;border-radius:50%;border:0;background:var(--accent);color:var(--on-accent);font-size:30px;font-weight:400;line-height:1;display:grid;place-items:center;box-shadow:0 10px 24px color-mix(in srgb,var(--accent) 40%,transparent),var(--shadow-md)}
+.add-fab:active{transform:scale(.94)}
+.close-x{min-width:28px;width:28px;min-height:28px;height:28px;padding:0;border:1px solid var(--line-strong);background:var(--surface);border-radius:50%;box-shadow:var(--shadow-sm);font-size:15px;line-height:1;color:var(--ink-2);display:grid;place-items:center}
+.detail-head>.dh-actions{display:flex;align-items:center;gap:14px;flex:none;margin-left:auto}
+.iconbtn.close-x,.detail-head .iconbtn.close-x{min-width:28px;width:28px;min-height:28px;height:28px;padding:0;border-radius:50%}
+#register>.heading .iconbtn.close-x{min-width:28px;width:28px;min-height:28px;height:28px;padding:0;border-radius:50%;font-size:15px}
+.fav-btn.detail{width:38px;height:38px;font-size:22px}
+.pill.soon{background:color-mix(in srgb,var(--ng) 14%,transparent);color:var(--ng);border:1px solid color-mix(in srgb,var(--ng) 35%,transparent);font-weight:800}
+.feature-card .soon.fc-badge{background:color-mix(in srgb,var(--ng) 68%,transparent);color:#fff;border-color:rgba(255,255,255,0.32)}
+.fav-toolbar{display:flex;justify-content:flex-end;margin-bottom:10px}
+.heading .eyebrow,.heading h1{white-space:nowrap}
+.period-row{display:flex;align-items:center;gap:8px}
+.period-row input{flex:1;min-width:0}
+.period-row span{color:var(--muted);flex:none}
 #splash{position:fixed;top:0;left:0;right:0;height:100vh;height:100svh;z-index:2147483646;
   background-color:var(--bg);
   background-image:radial-gradient(var(--dot) 1.15px,transparent 1.15px),linear-gradient(168deg,var(--bg) 0%,var(--surface-2) 100%);
@@ -1327,6 +1357,9 @@ html[data-theme="terminal"] .pill.wanted,html[data-theme="midnight"] .pill.wante
   <symbol id="i-chart" viewBox="0 0 24 24"><path d="M5 20v-8M12 20V4M19 20v-5"/></symbol>
   <symbol id="i-ticket" viewBox="0 0 24 24"><path d="M3 7h18v3.5a1.5 1.5 0 0 0 0 3V17H3v-3.5a1.5 1.5 0 0 0 0-3zM14 7v10"/></symbol>
   <symbol id="i-star" viewBox="0 0 24 24"><path d="m12 3.5 2.6 5.4 5.9.8-4.3 4.1 1 5.9-5.2-2.8-5.2 2.8 1-5.9L3.5 9.7l5.9-.8z"/></symbol>
+  <symbol id="i-bookmark" viewBox="0 0 24 24"><path d="M6 3h12v18l-6-4.5L6 21z"/></symbol>
+  <symbol id="i-swap" viewBox="0 0 24 24"><path d="M4 7h13M13 3l4 4-4 4M20 17H7M11 13l-4 4 4 4"/></symbol>
+  <symbol id="i-wrench" viewBox="0 0 24 24"><path d="M14.7 6.3a4.5 4.5 0 0 0-6 6L3 18l3 3 5.7-5.7a4.5 4.5 0 0 0 6-6L14 13l-3-3z"/></symbol>
   <symbol id="i-sliders" viewBox="0 0 24 24"><path d="M4 7h10M18 7h2M4 17h2M10 17h10"/><circle cx="16" cy="7" r="2"/><circle cx="8" cy="17" r="2"/></symbol>
   <symbol id="i-edit" viewBox="0 0 24 24"><path d="M12 20h9"/><path d="M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4Z"/></symbol>
   <symbol id="i-plus-sq" viewBox="0 0 24 24"><rect x="3" y="3" width="18" height="18" rx="4"/><path d="M12 8v8M8 12h8"/></symbol>
@@ -1345,7 +1378,7 @@ html[data-theme="terminal"] .pill.wanted,html[data-theme="midnight"] .pill.wante
     <span class="brandmark"><i></i></span>
     <span>ESCAPE LOG</span>
   </div>
-  <div class="topnote" id="topPageTitle">DASHBOARD</div>
+  <div class="top-actions"><div class="topnote" id="topPageTitle">DASHBOARD</div><button type="button" class="iconbtn settings-btn" onclick="toggleSettings()" aria-label="設定" title="設定"><svg class="ic" aria-hidden="true"><use href="#i-wrench"/></svg></button></div>
 </header>
 
 <main class="shell" id="swipeArea">
@@ -1382,7 +1415,7 @@ html[data-theme="terminal"] .pill.wanted,html[data-theme="midnight"] .pill.wante
       <section class="panel">
         <div class="panel-head">
           <h3><svg class="ic" aria-hidden="true"><use href="#i-star"/></svg>行きたい公演</h3>
-          <button class="iconbtn" onclick="go('wishlist')">リストを見る →</button>
+          <button class="iconbtn" onclick="go('wishlist')">すべて見る →</button>
         </div>
         <div class="mini-list" id="dashWish"></div>
       </section>
@@ -1396,7 +1429,6 @@ html[data-theme="terminal"] .pill.wanted,html[data-theme="midnight"] .pill.wante
         <div class="eyebrow">PLAYED ARCHIVE</div>
         <h1><span class="h-ico"><svg class="ic" aria-hidden="true"><use href="#i-ticket"/></svg></span>行ってきた公演</h1>
       </div>
-      <button class="btn add-compact" onclick="newRecord()">＋ 追加</button>
     </div>
     <div class="toolbar history-toolbar">
       <div class="toolbar-row">
@@ -1426,10 +1458,10 @@ html[data-theme="terminal"] .pill.wanted,html[data-theme="midnight"] .pill.wante
   <section class="page" id="wishlist">
     <div class="heading">
       <div>
-        <div class="eyebrow">UPCOMING &amp; WANTED</div>
-        <h1><span class="h-ico"><svg class="ic" aria-hidden="true"><use href="#i-star"/></svg></span>行きたい公演</h1>
+        <div class="eyebrow" id="wishEyebrow">UPCOMING &amp; WANTED</div>
+        <h1><span class="h-ico"><svg class="ic" aria-hidden="true"><use href="#i-bookmark"/></svg></span><span id="wishHeadingText">行きたい公演</span></h1>
       </div>
-      <button class="btn add-compact" onclick="openWishModal()">＋ 追加</button>
+      <button type="button" class="iconbtn wish-toggle-btn" onclick="toggleWishTab()"><svg class="ic" aria-hidden="true"><use href="#i-swap"/></svg><span id="wishTabToggle">終了した公演</span></button>
     </div>
     <div class="toolbar wish-toolbar" style="flex-direction:column;align-items:stretch;gap:8px">
       <div class="toolbar-row" style="display:flex;align-items:center;justify-content:space-between;gap:8px;width:100%">
@@ -1443,6 +1475,18 @@ html[data-theme="terminal"] .pill.wanted,html[data-theme="midnight"] .pill.wante
       </div>
     </div>
     <div id="wishAll"></div>
+  </section>
+
+  <!-- FAVORITES -->
+  <section class="page" id="favorites">
+    <div class="heading">
+      <div>
+        <div class="eyebrow">FAVORITES</div>
+        <h1><span class="h-ico"><svg class="ic" aria-hidden="true"><use href="#i-star"/></svg></span>お気に入り</h1>
+      </div>
+    </div>
+    <div class="fav-toolbar"><div class="switch"><button data-fav-view="list" onclick="setFavView('list')">一覧</button><button data-fav-view="cards" class="active" onclick="setFavView('cards')">カード</button></div></div>
+    <div id="favAll"></div>
   </section>
 
   <!-- STATS -->
@@ -1463,6 +1507,7 @@ html[data-theme="terminal"] .pill.wanted,html[data-theme="midnight"] .pill.wante
         <div class="eyebrow">PREFERENCES &amp; DATA</div>
         <h1><span class="h-ico"><svg class="ic" aria-hidden="true"><use href="#i-sliders"/></svg></span>設定</h1>
       </div>
+      <button type="button" class="iconbtn close-x" onclick="toggleSettings()" aria-label="閉じる" title="閉じる">×</button>
     </div>
     <div class="master-grid">
       <section class="master-box theme-box">
@@ -1556,7 +1601,7 @@ html[data-theme="terminal"] .pill.wanted,html[data-theme="midnight"] .pill.wante
         <h1 id="registerHeading"><span class="h-ico"><svg class="ic" aria-hidden="true"><use href="#i-edit"/></svg></span><span>行ってきた公演の追加</span></h1>
         <div class="sub"><span class="req">*</span>は必須項目です</div>
       </div>
-      <button type="button" class="iconbtn" onclick="cancelRegister()">閉じる</button>
+      <button type="button" class="iconbtn close-x" onclick="cancelRegister()" aria-label="閉じる" title="閉じる">×</button>
     </div>
     <div class="panel">
       <form id="recordForm" onsubmit="saveRecord(event)">
@@ -1586,13 +1631,15 @@ html[data-theme="terminal"] .pill.wanted,html[data-theme="midnight"] .pill.wante
   </section>
 
 
+<button type="button" class="add-fab" id="addFab" hidden onclick="addFabAction()" aria-label="追加" title="追加">＋</button>
+
 <!-- Bottom Navigation -->
 <nav class="bottomnav" aria-label="メインメニュー">
   <button class="navbtn active" data-page="dashboard" onclick="go('dashboard')"><span class="ico"><svg class="ic" aria-hidden="true"><use href="#i-home"/></svg></span><span>ホーム</span></button>
   <button class="navbtn" data-page="stats" onclick="go('stats')"><span class="ico"><svg class="ic" aria-hidden="true"><use href="#i-chart"/></svg></span><span>統計</span></button>
   <button class="navbtn" data-page="history" onclick="go('history')"><span class="ico"><svg class="ic" aria-hidden="true"><use href="#i-ticket"/></svg></span><span>行ってきた</span></button>
-  <button class="navbtn" data-page="wishlist" onclick="go('wishlist')"><span class="ico"><svg class="ic" aria-hidden="true"><use href="#i-star"/></svg></span><span>行きたい</span></button>
-  <button class="navbtn" data-page="settings" onclick="go('settings')"><span class="ico"><svg class="ic" aria-hidden="true"><use href="#i-sliders"/></svg></span><span>設定</span></button>
+  <button class="navbtn" data-page="wishlist" onclick="go('wishlist')"><span class="ico"><svg class="ic" aria-hidden="true"><use href="#i-bookmark"/></svg></span><span>行きたい</span></button>
+  <button class="navbtn" data-page="favorites" onclick="go('favorites')"><span class="ico"><svg class="ic" aria-hidden="true"><use href="#i-star"/></svg></span><span>お気に入り</span></button>
 </nav>
 
 <!-- Record Detail Modal -->
@@ -1602,7 +1649,7 @@ html[data-theme="terminal"] .pill.wanted,html[data-theme="midnight"] .pill.wante
       <div><div class="eyebrow">PLAYED ARCHIVE</div><h2 id="detailTitle">公演詳細</h2></div>
       <div class="dh-actions">
         <a class="iconbtn xbtn" id="detailXLink" href="https://x.com/intent/post" target="_blank" rel="noopener" aria-label="Xに投稿" title="Xに投稿"><svg viewBox="0 0 24 24" width="16" height="16" fill="currentColor" aria-hidden="true"><path d="M18.244 2.25h3.308l-7.227 8.26 8.502 11.24H16.17l-5.214-6.817L4.99 21.75H1.68l7.73-8.835L1.254 2.25H8.08l4.713 6.231zm-1.161 17.52h1.833L7.084 4.126H5.117z"/></svg></a>
-        <button class="iconbtn" onclick="closeRecordDetail()">閉じる</button>
+        <button type="button" class="fav-btn detail" id="recordFavBtn" onclick="toggleFavoriteDetail('record')" aria-label="お気に入り" title="お気に入り"><svg aria-hidden="true"><use href="#i-star"/></svg></button><button class="iconbtn close-x" onclick="closeRecordDetail()" aria-label="閉じる" title="閉じる">×</button>
       </div>
     </div>
     <div id="recordDetailBody" class="dm-body"></div>
@@ -1619,12 +1666,13 @@ html[data-theme="terminal"] .pill.wanted,html[data-theme="midnight"] .pill.wante
         <h2 id="wishModalTitle"><span class="h-ico"><svg class="ic" aria-hidden="true"><use href="#i-plus-sq"/></svg></span><span id="wishModalTitleText">行きたい公演を追加</span></h2>
         <div class="sub"><span class="req">*</span>は必須項目です</div>
       </div>
-      <button type="button" class="iconbtn" onclick="closeWishModal()">閉じる</button>
+      <button type="button" class="iconbtn close-x" onclick="closeWishModal()" aria-label="閉じる" title="閉じる">×</button>
     </div>
     <div class="dm-body">
       <input type="hidden" id="wishEditId">
       <div class="formgrid">
         <div class="formfield full"><label for="wishTitle">公演タイトル <span class="req">*</span></label><input id="wishTitle" class="field" required placeholder="公演タイトルを入力"></div>
+        <div class="formfield full"><label for="wishPeriodStart">公演期間</label><div class="period-row"><input id="wishPeriodStart" type="date" aria-label="公演期間 開始日"><span>〜</span><input id="wishPeriodEnd" type="date" aria-label="公演期間 終了日"></div></div>
         <div class="formfield"><label for="wishDate">参加予定日</label><input id="wishDate" type="date"></div>
         <div class="formfield"><label for="wishTimeBtn">参加予定時刻</label><input type="hidden" id="wishTime"><button type="button" class="field timebtn muted" id="wishTimeBtn" onclick="openTimePicker('wishTime')">時刻を選択</button></div>
         <div class="formfield"><label for="wishType">公演類型</label><select id="wishType"></select></div>
@@ -1652,7 +1700,7 @@ html[data-theme="terminal"] .pill.wanted,html[data-theme="midnight"] .pill.wante
 <!-- Wish Detail Modal -->
 <div class="modalback full" id="wishDetailModal" role="dialog" aria-modal="true" aria-labelledby="wishDetailTitle">
   <div class="modal full">
-    <div class="detail-head"><div><div class="eyebrow">UPCOMING &amp; WANTED</div><h2 id="wishDetailTitle">公演詳細</h2></div><button class="iconbtn" onclick="closeWishDetail()">閉じる</button></div>
+    <div class="detail-head"><div><div class="eyebrow" id="wishDetailEyebrow">UPCOMING &amp; WANTED</div><h2 id="wishDetailTitle">公演詳細</h2></div><span class="dh-actions"><button type="button" class="fav-btn detail" id="wishFavBtn" onclick="toggleFavoriteDetail('wish')" aria-label="お気に入り" title="お気に入り"><svg aria-hidden="true"><use href="#i-star"/></svg></button><button class="iconbtn close-x" onclick="closeWishDetail()" aria-label="閉じる" title="閉じる">×</button></span></div>
     <div id="wishDetailBody" class="dm-body"></div>
     <div class="form-actions"><button class="btn warn" onclick="deleteWishFromDetail()">削除</button><button class="btn light" onclick="editWishFromDetail()">編集する</button><button class="btn" onclick="convertWishFromDetail()">参加記録にする</button></div>
   </div>
@@ -1661,7 +1709,7 @@ html[data-theme="terminal"] .pill.wanted,html[data-theme="midnight"] .pill.wante
 <!-- Filter Modal -->
 <div class="modalback" id="filterModal" role="dialog" aria-modal="true" aria-labelledby="filterTitle">
   <div class="modal">
-    <div class="detail-head"><div><div class="eyebrow">FILTER ARCHIVE</div><h2 id="filterTitle">絞り込み</h2></div><button class="iconbtn" onclick="closeFilter()">閉じる</button></div>
+    <div class="detail-head"><div><div class="eyebrow">FILTER ARCHIVE</div><h2 id="filterTitle">絞り込み</h2></div><button class="iconbtn close-x" onclick="closeFilter()" aria-label="閉じる" title="閉じる">×</button></div>
     <div class="dm-body">
       <div class="formgrid">
         <div class="formfield full">
@@ -1682,7 +1730,7 @@ html[data-theme="terminal"] .pill.wanted,html[data-theme="midnight"] .pill.wante
 <!-- Year/Month Drumroll Picker Sheet -->
 <div class="modalback" id="ymSheet" role="dialog" aria-modal="true" aria-label="年月を選択" onclick="if(event.target===this)closeYmPicker()" style="z-index:85">
   <div class="modal tp">
-    <div class="detail-head"><h2>年月を選択</h2><button class="iconbtn" onclick="closeYmPicker()">閉じる</button></div>
+    <div class="detail-head"><h2>年月を選択</h2><button class="iconbtn close-x" onclick="closeYmPicker()" aria-label="閉じる" title="閉じる">×</button></div>
     <div class="wheels"><div class="wh-band"></div><div class="wheel" id="whYear" tabindex="0" aria-label="年" style="width:116px"></div><div class="wh-sep">/</div><div class="wheel" id="whMonth" tabindex="0" aria-label="月" style="width:92px"></div></div>
     <div class="form-actions"><button class="btn light" onclick="clearYm()">すべて（解除）</button><button class="btn" onclick="confirmYm()">決定</button></div>
   </div>
@@ -1691,7 +1739,7 @@ html[data-theme="terminal"] .pill.wanted,html[data-theme="midnight"] .pill.wante
 <!-- Time Picker Sheet -->
 <div class="modalback" id="timeSheet" role="dialog" aria-modal="true" aria-label="時刻を選択" onclick="if(event.target===this)closeTimePicker()">
   <div class="modal tp">
-    <div class="detail-head"><h2>時刻を選択</h2><button class="iconbtn" onclick="closeTimePicker()">閉じる</button></div>
+    <div class="detail-head"><h2>時刻を選択</h2><button class="iconbtn close-x" onclick="closeTimePicker()" aria-label="閉じる" title="閉じる">×</button></div>
     <div class="wheels"><div class="wh-band"></div><div class="wheel" id="whH" tabindex="0" aria-label="時"></div><div class="wh-sep">:</div><div class="wheel" id="whM" tabindex="0" aria-label="分（5分単位）"></div></div>
     <div class="form-actions"><button class="btn light" onclick="clearTime()">未設定にする</button><button class="btn" onclick="confirmTime()">決定</button></div>
   </div>
@@ -1702,7 +1750,7 @@ html[data-theme="terminal"] .pill.wanted,html[data-theme="midnight"] .pill.wante
   <button class="lb-nav lb-prev" onclick="lbStep(-1,event)" aria-label="前の写真">‹</button>
   <img id="lbImg" alt="">
   <button class="lb-nav lb-next" onclick="lbStep(1,event)" aria-label="次の写真">›</button>
-  <button class="iconbtn lb-close" onclick="closeLightbox()">閉じる</button>
+  <button class="iconbtn close-x lb-close" onclick="closeLightbox()" aria-label="閉じる" title="閉じる">×</button>
   <div class="lb-count" id="lbCount"></div>
 </div>
 
@@ -1737,7 +1785,7 @@ function loadDB(){
   const v=window.__BOOT_DB;
   return {...blankDB(),...(v||{})};
 }
-let db=loadDB(),currentPage='dashboard',currentView='cards',wishView='cards',rating=3,newPhotos=[],wishPhotoData='',selectedWishes=new Set(),calDate=new Date(),wishFilter='all';
+let db=loadDB(),currentPage='dashboard',currentView='cards',wishView='cards',rating=3,newPhotos=[],wishPhotoData='',selectedWishes=new Set(),calDate=new Date(),wishFilter='all',wishTab='active',favView='cards',lastNonSettingsPage='dashboard';
 const $=id=>document.getElementById(id);const uid=()=>Date.now().toString(36)+Math.random().toString(36).slice(2,8);
 function esc(s=''){return String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}
 function stripOrphanBraceText(root){if(!root)return;const walker=document.createTreeWalker(root,NodeFilter.SHOW_TEXT);const remove=[];while(walker.nextNode()){const n=walker.currentNode;if(['{','}','｛','｝'].includes(n.nodeValue.trim()))remove.push(n)}remove.forEach(n=>n.remove())}
@@ -1823,18 +1871,21 @@ function setRegHeading(text){
 
 function go(page){
   if(page==='register'&&currentPage!=='register')prepareRegister();
+  if(page!=='settings'&&page!=='register')lastNonSettingsPage=page;
   currentPage=page;
   document.body.classList.toggle('home-active',page==='dashboard');
   document.body.classList.toggle('reg-open',page==='register');
+  const fab=$('addFab');if(fab){fab.hidden=!(page==='history'||page==='wishlist');fab.setAttribute('aria-label',page==='history'?'参加記録を追加':'行きたい公演を追加');fab.title=fab.getAttribute('aria-label')}
   document.querySelectorAll('.page').forEach(p=>p.classList.toggle('active',p.id===page));
   document.querySelectorAll('.navbtn').forEach(b=>b.classList.toggle('active',b.dataset.page===page));
-  const labels={dashboard:'DASHBOARD',history:'ARCHIVE',register:$('editId').value?'EDIT LOG':'NEW LOG',wishlist:'WISHLIST',settings:'SETTINGS',stats:'ANALYTICS'};
+  const labels={dashboard:'DASHBOARD',history:'ARCHIVE',register:$('editId').value?'EDIT LOG':'NEW LOG',wishlist:'WISHLIST',favorites:'FAVORITES',settings:'SETTINGS',stats:'ANALYTICS'};
   $('topPageTitle').textContent=labels[page]||'ESCAPE LOG';
   window.scrollTo({top:0,left:0,behavior:'instant'});
   document.documentElement.scrollTop=0;document.body.scrollTop=0;
   if(page==='dashboard')renderDashboard();
   if(page==='history')renderHistory();
   if(page==='wishlist')renderWishes();
+  if(page==='favorites')renderFavorites();
   if(page==='settings')renderSettings();
   if(page==='stats')renderStats();
   $('swipeArea').scrollTop=0;
@@ -1843,7 +1894,62 @@ function go(page){
 function prepareRegister(){if(!$('editId').value){setRegHeading('行ってきた公演の追加');renderMasterSelects();renderCompanionChecks();}}
 function newRecord(){resetForm();go('register');captureRecSnap()}
 
+const todayKey=()=>new Date().toLocaleDateString('sv-SE');
+const wishDeadline=w=>w.periodEnd||w.date||'';
+function archiveExpiredWishes(){
+  const today=todayKey();let changed=false;
+  (db.wishes||[]).forEach(w=>{const d=wishDeadline(w);if(d&&d<today&&!w.archived){w.archived=true;changed=true}});
+  if(changed)saveDB();
+  return changed;
+}
+function daysUntilDeadline(w){const d=wishDeadline(w);if(!d)return null;return Math.round((new Date(d+'T00:00:00')-new Date(todayKey()+'T00:00:00'))/86400000)}
+function soonBadge(w,cls=''){const d=daysUntilDeadline(w);if(d===null||d<0||d>7)return '';return `<span class="pill soon ${cls}">${d===0?'今日まで':'あと'+d+'日'}</span>`}
+const favBtn=(type,x,cls='')=>`<button type="button" class="fav-btn ${cls} ${x.favorite?'on':''}" aria-label="お気に入り${x.favorite?'を解除':'に登録'}" aria-pressed="${!!x.favorite}" title="お気に入り" onclick="event.stopPropagation();toggleFavorite('${type}','${x.id}')"><svg aria-hidden="true"><use href="#i-star"/></svg></button>`;
+async function toggleFavorite(type,id){
+  const list=type==='record'?db.records:db.wishes;
+  const item=list.find(x=>x.id===id);if(!item)return;
+  const next=!item.favorite;
+  if(!await commitDBChange(()=>{const t=(type==='record'?db.records:db.wishes).find(x=>x.id===id);if(t)t.favorite=next}))return;
+  toast(next?'お気に入りに登録しました':'お気に入りを解除しました');
+  renderDashboard();renderHistory();renderWishes();renderFavorites();syncDetailFavBtns();
+}
+function syncDetailFavBtns(){
+  const r=db.records.find(x=>x.id===detailRecordId),w=db.wishes.find(x=>x.id===detailWishId);
+  const rb=$('recordFavBtn'),wb=$('wishFavBtn');
+  if(rb&&r)rb.classList.toggle('on',!!r.favorite);
+  if(wb&&w)wb.classList.toggle('on',!!w.favorite);
+}
+function toggleFavoriteDetail(type){toggleFavorite(type,type==='record'?detailRecordId:detailWishId)}
+function setWishTab(v){wishTab=v;renderWishes()}
+function toggleWishTab(){setWishTab(wishTab==='archived'?'active':'archived')}
+function addFabAction(){if(currentPage==='history')newRecord();else if(currentPage==='wishlist')openWishModal()}
+function toggleSettings(){if(currentPage==='settings')go(lastNonSettingsPage||'dashboard');else go('settings')}
+function setFavView(v){favView=v;renderFavorites()}
+function renderFavorites(){
+  document.querySelectorAll('[data-fav-view]').forEach(b=>b.classList.toggle('active',b.dataset.favView===favView));
+  archiveExpiredWishes();
+  const items=[
+    ...(db.records||[]).filter(x=>x.favorite).map(x=>({type:'record',x})),
+    ...(db.wishes||[]).filter(x=>x.favorite).map(x=>({type:'wish',x}))
+  ].sort((a,b)=>String(b.x.date||b.x.periodEnd||'').localeCompare(String(a.x.date||a.x.periodEnd||'')));
+  const target=$('favAll');if(!target)return;
+  if(!items.length){target.innerHTML='<div class="empty">お気に入りはまだありません。<br>公演の★ボタンで登録できます。</div>';return}
+  if(favView==='cards'){target.innerHTML=`<div class="feature-list">${items.map(({type,x})=>{
+    const rec=type==='record',img=rec?recThumb(x):wishThumb(x);
+    const when=rec?(x.date||''):(x.periodStart||x.periodEnd?`期間 ${x.periodStart||''}〜${x.periodEnd||''}`:(x.date||'日程未定'));
+    const act=rec?`showRecordDetail('${x.id}')`:`showWishDetail('${x.id}')`;
+    return `<article class="feature-card">${favBtn(type,x,'card')}<div class="photo" ${img?`style="background-image:url('${img}')`:''}></div>${rec?`<span class="pill ${x.result==='success'?'success':x.result==='fail'?'fail':x.result==='done'?'done':'none'} fc-badge">${resText(x.result)}</span>`:soonBadge(x,'fc-badge')||`<span class="pill ${x.archived?'past':'reserved'} fc-badge">${x.archived?'終了した公演':'行きたい'}</span>`}<div class="feature-info"><div class="feature-title title-tap" role="button" tabindex="0" onclick="${act}" onkeydown="if(event.key==='Enter'||event.key===' '){event.preventDefault();${act}}">${esc(x.title)}</div><div class="feature-meta"><div>${esc(when)}</div>${x.organizer?`<div>${esc(x.organizer)}</div>`:''}</div></div></article>`;
+  }).join('')}</div>`;return}
+  target.innerHTML=`<div class="record-list">${items.map(({type,x})=>{
+    const rec=type==='record',img=rec?recThumb(x):wishThumb(x);
+    const when=rec?(x.date||''):(x.periodStart||x.periodEnd?`期間 ${x.periodStart||''}〜${x.periodEnd||''}`:(x.date||'日程未定'));
+    const pill=rec?resBadge(x.result):`<span class="pill ${x.archived?'past':'reserved'}">${x.archived?'終了した公演':'行きたい'}</span>`;
+    const act=rec?`showRecordDetail('${x.id}')`:`showWishDetail('${x.id}')`;
+    return `<article class="record-row"><div class="thumb">${img?`<img src="${img}" alt="" loading="lazy" decoding="async">`:resIcon(rec?x.result:'')}</div><div class="record-main"><div class="record-title title-tap" role="button" tabindex="0" onclick="${act}" onkeydown="if(event.key==='Enter'||event.key===' '){event.preventDefault();${act}}">${esc(x.title)}</div><div class="meta">${esc(when)}</div>${x.organizer?`<div class="meta">${esc(x.organizer)}</div>`:''}${pill}</div>${favBtn(type,x)}</article>`;
+  }).join('')}</div>`;
+}
 function renderDashboard(){
+  archiveExpiredWishes();
   const total=db.records.length,success=db.records.filter(r=>r.result==='success').length,rated=success+db.records.filter(r=>r.result==='fail').length;
   const rate=rated?Math.round(success/rated*100):0;
   $('totalCount').innerHTML=`${total}<span>公演</span>`;
@@ -1852,8 +1958,8 @@ function renderDashboard(){
   const rb=$('rateBar');if(rb)rb.style.setProperty('--rate',rate+'%');
   const recent=[...db.records].sort((a,b)=>(b.date+(b.time||'')).localeCompare(a.date+(a.time||''))).slice(0,2);
   $('recentList').innerHTML=recent.map(x=>miniRow(x,'record')).join('')+slotRows(2-recent.length,'record');
-  const wishes=[...db.wishes].slice(0,1);
-  $('dashWish').innerHTML=wishes.map(x=>miniRow(x,'wish')).join('')+slotRows(1-wishes.length,'wish');
+  const wishes=(db.wishes||[]).filter(w=>!w.archived).sort((a,b)=>(wishDeadline(a)||'9999-99-99').localeCompare(wishDeadline(b)||'9999-99-99')).slice(0,2);
+  $('dashWish').innerHTML=wishes.map(x=>miniRow(x,'wish')).join('')+slotRows(2-wishes.length,'wish');
 }
 function slotRows(n,type){
   const rec=type==='record';
@@ -1864,16 +1970,16 @@ function miniRow(x,type){
   const photo=rec?recThumb(x):wishThumb(x);
   const st=rec?(x.result==='success'?'成功':x.result==='fail'?'失敗':x.result==='done'?'完了':'未入力'):(x.status==='reserved'?'購入済':'');
   const cls=rec?(x.result==='success'?'success':x.result==='fail'?'fail':x.result==='done'?'done':'none'):(x.status==='reserved'?'reserved':'');
-  const badge=st?`<span class="pill ${cls}">${st}</span>`:'';
+  const badge=(st?`<span class="pill ${cls}">${st}</span>`:'')+(!rec?soonBadge(x):'');
   const thumbInner=photo?`<img src="${photo}" alt="" loading="lazy" decoding="async">`:resIcon(rec?x.result:'');
   const act=rec?`showRecordDetail('${x.id}')`:`showWishDetail('${x.id}')`;
-  return `<article class="mini-row"><div class="mini-thumb">${thumbInner}</div><div class="mini-main" style="min-width:0"><div class="mini-title title-tap" role="button" tabindex="0" onclick="${act}" onkeydown="if(event.key==='Enter'||event.key===' '){event.preventDefault();${act}}">${esc(x.title)}</div><div class="mini-meta">${esc(x.date||'日程未定')}${x.organizer?' · '+esc(x.organizer):''}</div></div>${badge}</article>`;
+  return `<article class="mini-row"><div class="mini-thumb">${thumbInner}</div><div class="mini-main" style="min-width:0"><div class="mini-title title-tap" role="button" tabindex="0" onclick="${act}" onkeydown="if(event.key==='Enter'||event.key===' '){event.preventDefault();${act}}">${esc(x.title)}</div><div class="mini-meta">${esc(!rec&&(x.periodStart||x.periodEnd)?`期間 ${x.periodStart||''}〜${x.periodEnd||''}`:(x.date||'日程未定'))}${x.organizer?' · '+esc(x.organizer):''}</div></div>${badge}${favBtn(rec?'record':'wish',x,'mini')}</article>`;
 }
 
 function setView(v,btn){if(v==='calendar')return;currentView=v;document.querySelectorAll('[data-view]').forEach(b=>b.classList.toggle('active',b===btn));renderHistory()}
 function clearHistorySearch(){clearTimeout(_hdb);$('historySearch').value='';renderHistory()}
-function renderHistory(){const q=($('historySearch').value||'').trim().toLocaleLowerCase('ja-JP'),sort=$('sortOrder').value;let arr=histFiltered(db.records).filter(x=>[x.title,x.organizer,x.venue,x.hashtags,...recNames(x)].join(' ').toLocaleLowerCase('ja-JP').includes(q)).sort((a,b)=>sort==='asc'?(a.date+(a.time||'')).localeCompare(b.date+(b.time||'')):sort==='rating'?(Number(b.rating)||0)-(Number(a.rating)||0)||(b.date||'').localeCompare(a.date||''):(b.date+(b.time||'')).localeCompare(a.date+(a.time||'')));const el=$('historyContent');const hasFilter=Object.values(hFilter).some(Boolean);$('historyResultCount').textContent=(q||hasFilter)?`${arr.length}件`:'';renderFilterChips();if(!arr.length){el.innerHTML=`<div class="empty">${db.records.length?'条件に合う参加記録はありません。':'参加記録はまだありません。'}</div>`;stripOrphanBraceText(el);return}if(currentView==='list'){el.innerHTML=`<div class="record-list">${arr.map(recordRow).join('')}</div>`}else{el.innerHTML=`<div class="feature-list">${arr.map(x=>`<article class="feature-card"><div class="photo" ${recThumb(x)?`style="background-image:url('${recThumb(x)}')"`:''}></div><span class="pill ${x.result==='success'?'success':x.result==='fail'?'fail':x.result==='done'?'done':'none'} fc-badge">${resText(x.result)}</span><div class="feature-info"><div class="feature-title title-tap" role="button" tabindex="0" onclick="showRecordDetail('${x.id}')" onkeydown="if(event.key==='Enter'||event.key===' '){event.preventDefault();showRecordDetail('${x.id}')}">${esc(x.title)}</div><div class="feature-meta"><div>${esc(x.date||'日程未定')}${x.time?' '+esc(x.time):''}</div>${x.organizer?`<div>${esc(x.organizer)}</div>`:''}</div></div></article>`).join('')}</div>`}stripOrphanBraceText(el)}
-function recordRow(x){const img=recThumb(x);return `<article class="record-row"><div class="thumb">${img?`<img src="${img}" alt="" loading="lazy" decoding="async">`:resIcon(x.result)}</div><div class="record-main"><div class="record-title title-tap" role="button" tabindex="0" onclick="showRecordDetail('${x.id}')" onkeydown="if(event.key==='Enter'||event.key===' '){event.preventDefault();showRecordDetail('${x.id}')}">${esc(x.title)}</div><div class="meta">${esc(x.date)} ${esc(x.time||'')}</div><div class="meta">${esc(x.organizer||'主催未登録')}</div>${[...(x.companions||[]),...(x.oneOffCompanions||[])].length?`<div class="meta">${nameList([...(x.companions||[]),...(x.oneOffCompanions||[])])}</div>`:''}<span class="pill ${x.result==='success'?'success':x.result==='fail'?'fail':x.result==='done'?'done':'none'}">${x.result==='success'?rIco('success')+'脱出成功':x.result==='fail'?rIco('fail')+'脱出失敗':x.result==='done'?rIco('done')+'完了':'結果未入力'}</span> ${x.rating?`<span class="rstars">${'★'.repeat(x.rating)}</span>`:''}</div></article>` }
+function renderHistory(){const q=($('historySearch').value||'').trim().toLocaleLowerCase('ja-JP'),sort=$('sortOrder').value;let arr=histFiltered(db.records).filter(x=>[x.title,x.organizer,x.venue,x.hashtags,...recNames(x)].join(' ').toLocaleLowerCase('ja-JP').includes(q)).sort((a,b)=>sort==='asc'?(a.date+(a.time||'')).localeCompare(b.date+(b.time||'')):sort==='rating'?(Number(b.rating)||0)-(Number(a.rating)||0)||(b.date||'').localeCompare(a.date||''):(b.date+(b.time||'')).localeCompare(a.date+(a.time||'')));const el=$('historyContent');const hasFilter=Object.values(hFilter).some(Boolean);$('historyResultCount').textContent=(q||hasFilter)?`${arr.length}件`:'';renderFilterChips();if(!arr.length){el.innerHTML=`<div class="empty">${db.records.length?'条件に合う参加記録はありません。':'参加記録はまだありません。'}</div>`;stripOrphanBraceText(el);return}if(currentView==='list'){el.innerHTML=`<div class="record-list">${arr.map(recordRow).join('')}</div>`}else{el.innerHTML=`<div class="feature-list">${arr.map(x=>`<article class="feature-card">${favBtn('record',x,'card')}<div class="photo" ${recThumb(x)?`style="background-image:url('${recThumb(x)}')"`:''}></div><span class="pill ${x.result==='success'?'success':x.result==='fail'?'fail':x.result==='done'?'done':'none'} fc-badge">${resText(x.result)}</span><div class="feature-info"><div class="feature-title title-tap" role="button" tabindex="0" onclick="showRecordDetail('${x.id}')" onkeydown="if(event.key==='Enter'||event.key===' '){event.preventDefault();showRecordDetail('${x.id}')}">${esc(x.title)}</div><div class="feature-meta"><div>${esc(x.date||'日程未定')}${x.time?' '+esc(x.time):''}</div>${x.organizer?`<div>${esc(x.organizer)}</div>`:''}</div></div></article>`).join('')}</div>`}stripOrphanBraceText(el)}
+function recordRow(x){const img=recThumb(x);return `<article class="record-row"><div class="thumb">${img?`<img src="${img}" alt="" loading="lazy" decoding="async">`:resIcon(x.result)}</div><div class="record-main"><div class="record-title title-tap" role="button" tabindex="0" onclick="showRecordDetail('${x.id}')" onkeydown="if(event.key==='Enter'||event.key===' '){event.preventDefault();showRecordDetail('${x.id}')}">${esc(x.title)}</div><div class="meta">${esc(x.date)} ${esc(x.time||'')}</div><div class="meta">${esc(x.organizer||'主催未登録')}</div>${[...(x.companions||[]),...(x.oneOffCompanions||[])].length?`<div class="meta">${nameList([...(x.companions||[]),...(x.oneOffCompanions||[])])}</div>`:''}<span class="pill ${x.result==='success'?'success':x.result==='fail'?'fail':x.result==='done'?'done':'none'}">${x.result==='success'?rIco('success')+'脱出成功':x.result==='fail'?rIco('fail')+'脱出失敗':x.result==='done'?rIco('done')+'完了':'結果未入力'}</span> ${x.rating?`<span class="rstars">${'★'.repeat(x.rating)}</span>`:''}</div>${favBtn('record',x)}</article>` }
 
 function renderStats(){const records=db.records||[],total=records.length,success=records.filter(r=>r.result==='success').length,failed=records.filter(r=>r.result==='fail').length,rated=success+failed,rate=rated?Math.round(success/rated*100):0,avg=records.filter(r=>Number(r.rating)>0);const ratings=avg.length?(avg.reduce((a,r)=>a+Number(r.rating),0)/avg.length).toFixed(1):'—';$('statsContent').innerHTML=`<div class="stats-overview"><div class="stat-mini"><span>参加公演数</span><strong>${total}</strong></div><div class="stat-mini"><span>脱出成功率</span><strong>${rated?rate+'%':'—'}</strong></div><div class="stat-mini"><span>平均満足度</span><strong>${ratings}${ratings!=='—'?'<small>/5</small>':''}</strong></div><div class="stat-mini sf"><span>成功 / 失敗</span><strong>${success} / ${failed}</strong></div></div><div class="stats-panels">${statsPanels(records)}</div>`}
 let statsYear='',statsView={type:'bar',org:'bar',comp:'bar'},statsExpand={org:false,comp:false,orgRate:false};
@@ -1927,7 +2033,7 @@ async function saveRecord(e){
   const wid=pendingWishId;
   const saved=await commitDBChange(()=>{
     if(id){const idx=db.records.findIndex(x=>x.id===id);db.records[idx]={...db.records[idx],...v,id}}
-    else db.records.push({id:uid(),...v});
+    else{const srcWish=wid?db.wishes.find(x=>x.id===wid):null;db.records.push({id:uid(),...v,favorite:!!srcWish?.favorite})}
   });
   if(!saved)return;
   toast(id?'記録を更新しました':'参加記録を保存しました');
@@ -1939,7 +2045,7 @@ async function saveRecord(e){
 }
 function editRecord(id){const x=db.records.find(r=>r.id===id);if(!x)return;resetForm();go('register');$('editId').value=x.id;$('topPageTitle').textContent='EDIT LOG';setRegHeading('参加記録を編集');for(const k of ['title','date','time','eventUrl','comment','privateMemo'])$(k).value=x[k==='eventUrl'?'url':k]||'';$('eventType').value=x.eventType||'';$('ticketPrice').value=x.price??'';$('hashtags').value=x.hashtags||'';const r=document.querySelector(`input[name="result"][value="${x.result}"]`);if(r)r.checked=true;rating=Number(x.rating)||0;renderStars();renderMasterSelects();setMF('organizer',x.organizer||'');setMF('venue',x.venue||'');newPhotos=x.photos||[];renderPhotoPreview();renderCompanionChecks([...(x.companions||[]),...(x.oneOffCompanions||[])]);for(const [id,v] of [['tablemates',Number(x.tablemates)||0],['participants',x.participants||'']]){const el=$(id);if(v!==''&&![...el.options].some(o=>o.value==String(v))){const o=new Option(v,v);o.dataset.extra=1;el.add(o)}el.value=v}captureRecSnap()}
 let detailRecordId='';
-function showRecordDetail(id){const x=db.records.find(r=>r.id===id);if(!x)return;detailRecordId=id;$('detailXLink').href=xPostUrl(x);$('detailTitle').innerHTML=`<span class="dt">${esc(x.title)}</span>${resBadge(x.result)}`;const item=(label,value,full=false)=>`<div class="detail-item ${full?'full':''}"><div class="detail-label">${label}</div><div class="detail-value">${value||'—'}</div></div>`;const companions=[...new Set([...(x.companions||[]),...(x.oneOffCompanions||[])])];const photos=(x.photos||[]).length?`<div class="detail-photos">${x.photos.map(src=>`<img src="${src}" alt="参加時の写真">`).join('')}</div>`:'—';$('recordDetailBody').innerHTML=`<div class="detail-grid">${item('参加日・時刻',esc(x.date||'')+(x.time?' '+esc(x.time):''))}${item('公演類型',esc(x.eventType||'未設定'))}${item('参加人数',`${Number(x.participants)>0?Number(x.participants)+'人':'未入力'}`)}${item('チケット代',x.price!==''&&x.price!==undefined?'¥'+Number(x.price).toLocaleString('ja-JP'):'')}${item('主催団体',esc(x.organizer||''),true)}${item('会場・店舗',esc(x.venue||''),true)}${item('同行者',companions.length?nameList(companions):'',true)}${item('満足度',x.rating?'★'.repeat(x.rating):'未評価')}${item('公演URL',x.url?`<a href="${esc(x.url)}" target="_blank" rel="noopener">公演ページを開く</a>`:'')}${item('感想・メモ',esc(x.comment||''),true)}${tagsOf(x.hashtags).length?item('ハッシュタグ',esc(tagsOf(x.hashtags).map(t=>'#'+t).join(' ')),true):''}${x.privateMemo?`<div class="detail-item full private-memo-item"><div class="private-memo-heading"><div class="detail-label">非公開メモ</div><button type="button" class="private-memo-toggle" id="privateMemoToggle" aria-expanded="false" onclick="togglePrivateMemo()">非公開メモを表示</button></div><div class="detail-value private-memo-content" id="privateMemoContent" hidden>${esc(x.privateMemo)}</div></div>`:''}<div class="detail-item full"><div class="detail-label">写真・スクリーンショット</div>${photos}</div></div>`;$('recordDetailModal').classList.add('show')}
+function showRecordDetail(id){const x=db.records.find(r=>r.id===id);if(!x)return;detailRecordId=id;$('detailXLink').href=xPostUrl(x);$('detailTitle').innerHTML=`<span class="dt">${esc(x.title)}</span>${resBadge(x.result)}`;const item=(label,value,full=false)=>`<div class="detail-item ${full?'full':''}"><div class="detail-label">${label}</div><div class="detail-value">${value||'—'}</div></div>`;const companions=[...new Set([...(x.companions||[]),...(x.oneOffCompanions||[])])];const photos=(x.photos||[]).length?`<div class="detail-photos">${x.photos.map(src=>`<img src="${src}" alt="参加時の写真">`).join('')}</div>`:'—';$('recordDetailBody').innerHTML=`<div class="detail-grid">${item('参加日・時刻',esc(x.date||'')+(x.time?' '+esc(x.time):''))}${item('公演類型',esc(x.eventType||'未設定'))}${item('参加人数',`${Number(x.participants)>0?Number(x.participants)+'人':'未入力'}`)}${item('チケット代',x.price!==''&&x.price!==undefined?'¥'+Number(x.price).toLocaleString('ja-JP'):'')}${item('主催団体',esc(x.organizer||''),true)}${item('会場・店舗',esc(x.venue||''),true)}${item('同行者',companions.length?nameList(companions):'',true)}${item('満足度',x.rating?'★'.repeat(x.rating):'未評価')}${item('公演URL',x.url?`<a href="${esc(x.url)}" target="_blank" rel="noopener">公演ページを開く</a>`:'')}${item('感想・メモ',esc(x.comment||''),true)}${tagsOf(x.hashtags).length?item('ハッシュタグ',esc(tagsOf(x.hashtags).map(t=>'#'+t).join(' ')),true):''}${x.privateMemo?`<div class="detail-item full private-memo-item"><div class="private-memo-heading"><div class="detail-label">非公開メモ</div><button type="button" class="private-memo-toggle" id="privateMemoToggle" aria-expanded="false" onclick="togglePrivateMemo()">非公開メモを表示</button></div><div class="detail-value private-memo-content" id="privateMemoContent" hidden>${esc(x.privateMemo)}</div></div>`:''}<div class="detail-item full"><div class="detail-label">写真・スクリーンショット</div>${photos}</div></div>`;syncDetailFavBtns();$('recordDetailModal').classList.add('show')}
 function togglePrivateMemo(){const content=$('privateMemoContent'),button=$('privateMemoToggle');if(!content||!button)return;const willShow=content.hidden;content.hidden=!willShow;button.textContent=willShow?'非公開メモを非表示':'非公開メモを表示';button.setAttribute('aria-expanded',String(willShow))}
 const tagsOf=v=>String(v||'').split(/[\s,、，]+/).map(t=>t.replace(/^[#＃]+/,'')).filter(Boolean);
 const X_DEFAULT_TPL='{date} \n「{title}」に行ってきた！\n{comment}';
@@ -2092,7 +2198,7 @@ let undoFn=null,undoTimer=0;
 function showUndo(msg,fn){undoFn=fn;$('undoMsg').textContent=msg;$('undoBar').hidden=false;clearTimeout(undoTimer);undoTimer=setTimeout(hideUndo,7000)}
 function hideUndo(){undoFn=null;$('undoBar').hidden=true}
 function runUndo(){const f=undoFn;hideUndo();if(f){f();toast('元に戻しました')}}
-function refreshAll(){renderDashboard();renderHistory();renderWishes();renderSettings();renderMasterSelects();renderCompanionChecks();if(currentPage==='stats')renderStats()}
+function refreshAll(){renderDashboard();renderHistory();renderWishes();renderFavorites();renderSettings();renderMasterSelects();renderCompanionChecks();if(currentPage==='stats')renderStats()}
 async function deleteRecord(id){
   const target=db.records.find(x=>x.id===id);if(!target){toast('対象の記録が見つかりません');return}
   if(!await askConfirm(`「${target.title}」の参加記録を削除しますか？`))return;
@@ -2125,6 +2231,8 @@ function openWishModal(id=''){
   $('wishTitle').value=w?.title||'';
   $('wishReserved').checked=(w?.status==='reserved');
   $('wishDate').value=w?.date||'';
+  $('wishPeriodStart').value=w?.periodStart||'';
+  $('wishPeriodEnd').value=w?.periodEnd||'';
   setSel('wishTime',w?.time||'');
   $('wishType').value=w?.eventType||'';
   $('wishPrice').value=w?.price??'';
@@ -2150,7 +2258,7 @@ function renderWishCompanionChecks(selected=[]){wishSelectedComp=new Set(selecte
 function toggleWishCompanion(e){const c=decodeURIComponent(e),other=parseNames($('wishOtherCompanions').value);wishSelectedComp.has(c)?wishSelectedComp.delete(c):wishSelectedComp.add(c);renderWishCompanionChecks([...wishSelectedComp,...other])}
 function renderWishPhotoPreview(){$('wishPhotoPreview').innerHTML=wishPhotos.map((p,i)=>`<div class="photo-wrap"><img src="${p}" alt="添付した写真"><button type="button" aria-label="写真を削除" onclick="removeWishPhoto(${i})">×</button></div>`).join('')}
 async function removeWishPhoto(i){if(!await askConfirm('この写真を削除しますか？'))return;wishPhotos.splice(i,1);renderWishPhotoPreview()}
-function showWishDetail(id){const w=db.wishes.find(x=>x.id===id);if(!w)return;detailWishId=id;$('wishDetailTitle').innerHTML=`<span class="dt">${esc(w.title)}</span>${w.status==='reserved'?'<span class="pill reserved">購入済み</span>':''}`;const item=(l,v,full)=>`<div class="detail-item ${full?'full':''}"><div class="detail-label">${l}</div><div class="detail-value">${v||'—'}</div></div>`,price=w.price!==''&&w.price!==undefined?'¥'+Number(w.price).toLocaleString('ja-JP'):'',comps=[...new Set([...(w.companions||[]),...(w.oneOffCompanions||[])])],photos=w.photos&&w.photos.length?w.photos:(wishCover(w)?[wishCover(w)]:[]),link=(u,t)=>u?`<a href="${esc(u)}" target="_blank" rel="noopener">${t}</a>`:'';$('wishDetailBody').innerHTML=`<div class="detail-grid">${item('参加予定日・時刻',esc(w.date||'日程未定')+(w.time?' '+esc(w.time):''))}${item('公演類型',esc(w.eventType||'未設定'))}${item('参加予定人数',Number(w.participants)>0?Number(w.participants)+'人':'未入力')}${item('チケット代',esc(price))}${w.advance?item('立替',`<span class="red">${esc(w.advanceTo||'あり')}</span>`):''}${item('主催団体',esc(w.organizer||''),true)}${item('会場・店舗',esc(w.venue||''),true)}${item('同行予定者',comps.length?nameList(comps):'',true)}${item('公演URL',link(w.url,'公演ページを開く'))}${item('チケット発売日時',esc(fmtDT(w.saleAt)))}${item('アラーム',esc(fmtDT(w.alarmAt)))}${item('チケット販売ページ',link(w.saleUrl,'販売ページを開く'))}${item('メモ',esc(w.memo||''),true)}<div class="detail-item full"><div class="detail-label">写真・スクリーンショット</div>${photos.length?`<div class="detail-photos">${photos.map(src=>`<img src="${src}" alt="">`).join('')}</div>`:'<div class="detail-value">—</div>'}</div></div>`;$('wishDetailModal').classList.add('show')}
+function showWishDetail(id){const w=db.wishes.find(x=>x.id===id);if(!w)return;detailWishId=id;$('wishDetailEyebrow').textContent=w.archived?'PAST PERFORMANCES':'UPCOMING & WANTED';$('wishDetailTitle').innerHTML=`<span class="dt">${esc(w.title)}</span>${w.status==='reserved'?'<span class="pill reserved">購入済み</span>':''}`;const item=(l,v,full)=>`<div class="detail-item ${full?'full':''}"><div class="detail-label">${l}</div><div class="detail-value">${v||'—'}</div></div>`,price=w.price!==''&&w.price!==undefined?'¥'+Number(w.price).toLocaleString('ja-JP'):'',comps=[...new Set([...(w.companions||[]),...(w.oneOffCompanions||[])])],photos=w.photos&&w.photos.length?w.photos:(wishCover(w)?[wishCover(w)]:[]),link=(u,t)=>u?`<a href="${esc(u)}" target="_blank" rel="noopener">${t}</a>`:'';$('wishDetailBody').innerHTML=`<div class="detail-grid">${item('参加予定日・時刻',esc(w.date||'日程未定')+(w.time?' '+esc(w.time):''))}${item('公演期間',(w.periodStart||w.periodEnd)?esc((w.periodStart||'')+' 〜 '+(w.periodEnd||'')):'')}${item('公演類型',esc(w.eventType||'未設定'))}${item('参加予定人数',Number(w.participants)>0?Number(w.participants)+'人':'未入力')}${item('チケット代',esc(price))}${w.advance?item('立替',`<span class="red">${esc(w.advanceTo||'あり')}</span>`):''}${item('主催団体',esc(w.organizer||''),true)}${item('会場・店舗',esc(w.venue||''),true)}${item('同行予定者',comps.length?nameList(comps):'',true)}${item('公演URL',link(w.url,'公演ページを開く'))}${item('チケット発売日時',esc(fmtDT(w.saleAt)))}${item('アラーム',esc(fmtDT(w.alarmAt)))}${item('チケット販売ページ',link(w.saleUrl,'販売ページを開く'))}${item('メモ',esc(w.memo||''),true)}<div class="detail-item full"><div class="detail-label">写真・スクリーンショット</div>${photos.length?`<div class="detail-photos">${photos.map(src=>`<img src="${src}" alt="">`).join('')}</div>`:'<div class="detail-value">—</div>'}</div></div>`;syncDetailFavBtns();$('wishDetailModal').classList.add('show')}
 function closeWishDetail(){$('wishDetailModal').classList.remove('show')}
 function editWishFromDetail(){const id=detailWishId;closeWishDetail();openWishModal(id)}
 async function deleteWishFromDetail(){const id=detailWishId;await deleteWish(id);closeWishDetail()}
@@ -2179,7 +2287,7 @@ const nameList=a=>sortJa(a).map((n,i)=>`<span class="nm">${esc(n)}${i<a.length-1
 function resBadge(r){return r==='success'?'<span class="pill success">'+rIco('success')+'脱出成功</span>':r==='fail'?'<span class="pill fail">'+rIco('fail')+'脱出失敗</span>':r==='done'?'<span class="pill done">'+rIco('done')+'完了</span>':''}
 function fmtDT(v){return String(v||'').replace('T',' ').replace(/-/g,'/')}
 let _wishSnap='';
-function getWishSnap(){return JSON.stringify({t:$('wishTitle').value,s:$('wishReserved').checked?'reserved':'wanted',d:$('wishDate').value,tm:$('wishTime').value,tp:$('wishType').value,o:getMF('wishOrganizer'),v:getMF('wishVenue'),c:[...wishSelectedComp],oc:$('wishOtherCompanions').value,p:$('wishParticipants').value,tb:$('wishTablemates').value,pr:$('wishPrice').value,ad:$('wishAdvance').checked,adt:$('wishAdvanceTo').value,u:$('wishUrl').value,sa:$('wishSaleAt').value,al:$('wishAlarmAt').value,su:$('wishSaleUrl').value,m:$('wishMemo').value,ph:wishPhotos.length})}
+function getWishSnap(){return JSON.stringify({t:$('wishTitle').value,s:$('wishReserved').checked?'reserved':'wanted',d:$('wishDate').value,ps:$('wishPeriodStart').value,pe:$('wishPeriodEnd').value,tm:$('wishTime').value,tp:$('wishType').value,o:getMF('wishOrganizer'),v:getMF('wishVenue'),c:[...wishSelectedComp],oc:$('wishOtherCompanions').value,p:$('wishParticipants').value,tb:$('wishTablemates').value,pr:$('wishPrice').value,ad:$('wishAdvance').checked,adt:$('wishAdvanceTo').value,u:$('wishUrl').value,sa:$('wishSaleAt').value,al:$('wishAlarmAt').value,su:$('wishSaleUrl').value,m:$('wishMemo').value,ph:wishPhotos.length})}
 function captureWishSnap(){_wishSnap=getWishSnap()}
 async function closeWishModal(force=false){if(!force&&_wishSnap&&getWishSnap()!==_wishSnap&&!await askConfirm('入力中の内容は保存されていません。閉じてもよろしいですか？','閉じる',true))return;_wishSnap='';$('wishModal').classList.remove('show')}
 const IMGQ={std:[1280,.8],small:[800,.6]};
@@ -2230,21 +2338,24 @@ document.querySelectorAll('input[name="result"]').forEach(inp=>{const lb=inp.clo
 async function saveWish(){
   const title=$('wishTitle').value.trim();
   if(!title){toast('公演タイトルを入力してください');return}
-  const id=$('wishEditId').value,w={id:id||uid(),title,status:$('wishReserved').checked?'reserved':'wanted',date:$('wishDate').value,time:$('wishTime').value,eventType:$('wishType').value,organizer:getMF('wishOrganizer'),venue:getMF('wishVenue'),companions:[...wishSelectedComp],oneOffCompanions:parseNames($('wishOtherCompanions').value),participants:Number($('wishParticipants').value)||0,tablemates:Number($('wishTablemates').value)||0,url:$('wishUrl').value.trim(),price:$('wishPrice').value===''?'':Number($('wishPrice').value),advance:$('wishAdvance').checked,advanceTo:$('wishAdvance').checked?$('wishAdvanceTo').value.trim():'',saleAt:$('wishSaleAt').value,alarmAt:$('wishAlarmAt').value,saleUrl:$('wishSaleUrl').value.trim(),memo:$('wishMemo').value,photos:[...wishPhotos]};
+  const ps=$('wishPeriodStart').value,pe=$('wishPeriodEnd').value;
+  if(ps&&pe&&ps>pe){toast('公演期間の終了日は開始日以降にしてください');return}
+  const id=$('wishEditId').value,old=db.wishes.find(x=>x.id===id),w={...(old||{}),id:id||uid(),title,status:$('wishReserved').checked?'reserved':'wanted',date:$('wishDate').value,periodStart:ps,periodEnd:pe,time:$('wishTime').value,eventType:$('wishType').value,organizer:getMF('wishOrganizer'),venue:getMF('wishVenue'),companions:[...wishSelectedComp],oneOffCompanions:parseNames($('wishOtherCompanions').value),participants:Number($('wishParticipants').value)||0,tablemates:Number($('wishTablemates').value)||0,url:$('wishUrl').value.trim(),price:$('wishPrice').value===''?'':Number($('wishPrice').value),advance:$('wishAdvance').checked,advanceTo:$('wishAdvance').checked?$('wishAdvanceTo').value.trim():'',saleAt:$('wishSaleAt').value,alarmAt:$('wishAlarmAt').value,saleUrl:$('wishSaleUrl').value.trim(),memo:$('wishMemo').value,photos:[...wishPhotos]};
+  w.archived=!!((pe||w.date)&&((pe||w.date)<todayKey()));
   const saved=await commitDBChange(()=>{db.wishes=id?db.wishes.map(x=>x.id===id?w:x):[...db.wishes,w]});
   if(!saved)return;
-  closeWishModal(true);renderWishes();renderDashboard();toast(id?'内容を更新しました':'公演を追加しました');
+  closeWishModal(true);renderWishes();renderDashboard();renderFavorites();toast(w.archived?'終了した公演のアーカイブに保存しました':(id?'内容を更新しました':'公演を追加しました'));
 }
 function setWishView(v,btn){wishView=v;document.querySelectorAll('[data-wish-view]').forEach(b=>b.classList.toggle('active',b===btn));renderWishes()}
-function renderWishes(){document.querySelectorAll('[data-wish-view]').forEach(b=>b.classList.toggle('active',b.dataset.wishView===wishView));const all=db.wishes||[],wsort=($('wishSort')&&$('wishSort').value)||'added',today=new Date().toLocaleDateString('sv-SE');let shown=[...all];if(wsort==='date')shown.sort((a,b)=>(a.date||'9999-99-99').localeCompare(b.date||'9999-99-99')||(a.time||'99:99').localeCompare(b.time||'99:99'));else if(wsort==='sale')shown.sort((a,b)=>(a.saleAt||'9999-99-99').localeCompare(b.saleAt||'9999-99-99'));else if(wsort==='price')shown.sort((a,b)=>(Number(b.price)||-1)-(Number(a.price)||-1));const target=$('wishAll');if(!shown.length){target.innerHTML='<div class="empty">登録はありません</div>';return}
-const isPast=w=>!!(w.date&&w.date<today),badges=w=>[w.status==='reserved'?'<span class="pill reserved">購入済み</span>':'',isPast(w)?'<span class="pill past">開催済み</span>':''].filter(Boolean).join(' '),cardBadge=w=>isPast(w)?'<span class="pill past fc-badge">開催済み</span>':(w.status==='reserved'?'<span class="pill reserved fc-badge">購入済み</span>':''),comps=w=>[...new Set([...(w.companions||[]),...(w.oneOffCompanions||[])])],adv=w=>`立替${w.advanceTo?'：<span class="red">'+esc(w.advanceTo)+'</span>':''}`,when=w=>`${esc(w.date||'日程未定')}${w.time?' '+esc(w.time):''}`,
+function renderWishes(){archiveExpiredWishes();const wt=$('wishTabToggle');if(wt)wt.textContent=wishTab==='archived'?'行きたい公演':'終了した公演';const wh=$('wishHeadingText');if(wh)wh.textContent=wishTab==='archived'?'終了した公演':'行きたい公演';const we=$('wishEyebrow');if(we)we.textContent=wishTab==='archived'?'PAST PERFORMANCES':'UPCOMING & WANTED';document.querySelectorAll('[data-wish-view]').forEach(b=>b.classList.toggle('active',b.dataset.wishView===wishView));const all=(db.wishes||[]).filter(w=>wishTab==='archived'?w.archived:!w.archived),wsort=($('wishSort')&&$('wishSort').value)||'added',today=new Date().toLocaleDateString('sv-SE');let shown=[...all];if(wsort==='date')shown.sort((a,b)=>(wishDeadline(a)||'9999-99-99').localeCompare(wishDeadline(b)||'9999-99-99')||(a.time||'99:99').localeCompare(b.time||'99:99'));else if(wsort==='sale')shown.sort((a,b)=>(a.saleAt||'9999-99-99').localeCompare(b.saleAt||'9999-99-99'));else if(wsort==='price')shown.sort((a,b)=>(Number(b.price)||-1)-(Number(a.price)||-1));const target=$('wishAll');if(!shown.length){target.innerHTML=`<div class="empty">${wishTab==='archived'?'終了した公演はありません':'登録はありません'}</div>`;return}
+const isPast=w=>!!(wishDeadline(w)&&wishDeadline(w)<today),badges=w=>[soonBadge(w),w.status==='reserved'?'<span class="pill reserved">購入済み</span>':'',isPast(w)?'<span class="pill past">開催済み</span>':''].filter(Boolean).join(' '),cardBadge=w=>soonBadge(w,'fc-badge')||(isPast(w)?'<span class="pill past fc-badge">開催済み</span>':(w.status==='reserved'?'<span class="pill reserved fc-badge">購入済み</span>':'')),comps=w=>[...new Set([...(w.companions||[]),...(w.oneOffCompanions||[])])],adv=w=>`立替${w.advanceTo?'：<span class="red">'+esc(w.advanceTo)+'</span>':''}`,when=w=>(w.periodStart||w.periodEnd)?`期間 ${esc(w.periodStart||'')}〜${esc(w.periodEnd||'')}${w.date?' ・ 参加予定 '+esc(w.date):''}`:`${esc(w.date||'日程未定')}${w.time?' '+esc(w.time):''}`,
 rowMeta=w=>`<div class="meta">${when(w)}</div>${w.organizer?`<div class="meta">${esc(w.organizer)}</div>`:''}${comps(w).length?`<div class="meta">${nameList(comps(w))}</div>`:''}${w.saleAt?`<div class="meta red">チケット販売 ${esc(fmtDT(w.saleAt))}</div>`:''}${w.advance?`<div class="meta">${adv(w)}</div>`:''}`,
 cardMeta=w=>`<div>${when(w)}</div>${w.organizer?`<div>${esc(w.organizer)}</div>`:''}${w.saleAt?`<div class="red">チケット販売 ${esc(fmtDT(w.saleAt))}</div>`:''}${w.advance?`<div>${adv(w)}</div>`:''}`;
-target.innerHTML=wishView==='list'?`<div class="record-list">${shown.map(w=>{const b=badges(w);return `<article class="record-row"><div class="thumb">${wishThumb(w)?`<img src="${wishThumb(w)}" alt="" loading="lazy" decoding="async">`:resIcon('')}</div><div class="record-main"><div class="record-title title-tap" role="button" tabindex="0" onclick="showWishDetail('${w.id}')" onkeydown="if(event.key==='Enter'||event.key===' '){event.preventDefault();showWishDetail('${w.id}')}">${esc(w.title)}</div>${rowMeta(w)}${b?`<div>${b}</div>`:''}</div></article>`}).join('')}</div>`:`<div class="feature-list">${shown.map(w=>`<article class="feature-card wish"><div class="photo" ${wishThumb(w)?`style="background-image:url('${wishThumb(w)}')"`:''}></div>${cardBadge(w)}<div class="feature-info"><div class="feature-title title-tap" role="button" tabindex="0" onclick="showWishDetail('${w.id}')" onkeydown="if(event.key==='Enter'||event.key===' '){event.preventDefault();showWishDetail('${w.id}')}">${esc(w.title)}</div><div class="feature-meta">${cardMeta(w)}</div></div></article>`).join('')}</div>`}
-async function deleteWish(id){const w=db.wishes.find(x=>x.id===id);if(!w||!await askConfirm(`「${w.title}」を行きたいリストから削除しますか？`))return;const idx=db.wishes.findIndex(x=>x.id===id);if(!await commitDBChange(()=>{db.wishes=db.wishes.filter(x=>x.id!==id)}))return;selectedWishes.delete(id);closeWishModal(true);renderWishes();renderDashboard();showUndo('行きたい公演を削除しました',async()=>{if(await commitDBChange(()=>{db.wishes.splice(Math.min(idx,db.wishes.length),0,w)}))refreshAll()})}
+target.innerHTML=wishView==='list'?`<div class="record-list">${shown.map(w=>{const b=badges(w);return `<article class="record-row"><div class="thumb">${wishThumb(w)?`<img src="${wishThumb(w)}" alt="" loading="lazy" decoding="async">`:resIcon('')}</div><div class="record-main"><div class="record-title title-tap" role="button" tabindex="0" onclick="showWishDetail('${w.id}')" onkeydown="if(event.key==='Enter'||event.key===' '){event.preventDefault();showWishDetail('${w.id}')}">${esc(w.title)}</div>${rowMeta(w)}${b?`<div>${b}</div>`:''}</div>${favBtn('wish',w)}</article>`}).join('')}</div>`:`<div class="feature-list">${shown.map(w=>`<article class="feature-card wish">${favBtn('wish',w,'card')}<div class="photo" ${wishThumb(w)?`style="background-image:url('${wishThumb(w)}')"`:''}></div>${cardBadge(w)}<div class="feature-info"><div class="feature-title title-tap" role="button" tabindex="0" onclick="showWishDetail('${w.id}')" onkeydown="if(event.key==='Enter'||event.key===' '){event.preventDefault();showWishDetail('${w.id}')}">${esc(w.title)}</div><div class="feature-meta">${cardMeta(w)}</div></div></article>`).join('')}</div>`}
+async function deleteWish(id){const w=db.wishes.find(x=>x.id===id);if(!w||!await askConfirm(`「${w.title}」を行きたいリストから削除しますか？`))return;const idx=db.wishes.findIndex(x=>x.id===id);if(!await commitDBChange(()=>{db.wishes=db.wishes.filter(x=>x.id!==id)}))return;selectedWishes.delete(id);closeWishModal(true);renderWishes();renderDashboard();renderFavorites();showUndo('行きたい公演を削除しました',async()=>{if(await commitDBChange(()=>{db.wishes.splice(Math.min(idx,db.wishes.length),0,w)}))refreshAll()})}
 function deleteWishFromModal(){const id=$('wishEditId').value;if(id)deleteWish(id)}
 
-function csvCell(v){return '"'+String(v??'').replace(/"/g,'""')+'"'}function exportCSV(){const rows=[['type','title','date','time','result','eventType','venue','organizer','companions','oneOffCompanions','tablemates','participants','rating','comment','privateMemo','url','status','memo','price','saleAt','alarmAt','saleUrl','advance','advanceTo','hashtags'],...db.records.map(x=>['record',x.title,x.date,x.time||'',x.result,x.eventType||'',x.venue,x.organizer,(x.companions||[]).join('|'),(x.oneOffCompanions||[]).join('|'),x.tablemates||0,x.participants||1,x.rating,x.comment,x.privateMemo||'',x.url,'','',x.price??'','','','','','',x.hashtags||'']),...db.wishes.map(x=>['wish',x.title,x.date,x.time||'','',x.eventType||'',x.venue||'',x.organizer||'',(x.companions||[]).join('|'),(x.oneOffCompanions||[]).join('|'),x.tablemates||0,x.participants||0,'','','',x.url||'',x.status,x.memo,x.price??'',x.saleAt||'',x.alarmAt||'',x.saleUrl||'',x.advance?1:'',x.advanceTo||'','']),...db.organizers.map(n=>['organizer',n]),...db.venues.map(n=>['venue',n]),...sortJa(db.companions).map(n=>['companion',n])];const csv='\ufeff'+rows.map(r=>r.map(csvCell).join(',')).join('\r\n'),a=document.createElement('a'),url=URL.createObjectURL(new Blob([csv],{type:'text/csv;charset=utf-8'}));a.href=url;a.download='escape-log-backup.csv';a.click();setTimeout(()=>URL.revokeObjectURL(url),1000);toast('CSVを書き出しました')}
+function csvCell(v){return '"'+String(v??'').replace(/"/g,'""')+'"'}function exportCSV(){const rows=[['type','title','date','time','result','eventType','venue','organizer','companions','oneOffCompanions','tablemates','participants','rating','comment','privateMemo','url','status','memo','price','saleAt','alarmAt','saleUrl','advance','advanceTo','hashtags','periodStart','periodEnd','favorite','archived'],...db.records.map(x=>['record',x.title,x.date,x.time||'',x.result,x.eventType||'',x.venue,x.organizer,(x.companions||[]).join('|'),(x.oneOffCompanions||[]).join('|'),x.tablemates||0,x.participants||1,x.rating,x.comment,x.privateMemo||'',x.url,'','',x.price??'','','','','','',x.hashtags||'']),...db.wishes.map(x=>['wish',x.title,x.date,x.time||'','',x.eventType||'',x.venue||'',x.organizer||'',(x.companions||[]).join('|'),(x.oneOffCompanions||[]).join('|'),x.tablemates||0,x.participants||0,'','','',x.url||'',x.status,x.memo,x.price??'',x.saleAt||'',x.alarmAt||'',x.saleUrl||'',x.advance?1:'',x.advanceTo||'','',x.periodStart||'',x.periodEnd||'',x.favorite?1:'',x.archived?1:'']),...db.organizers.map(n=>['organizer',n]),...db.venues.map(n=>['venue',n]),...sortJa(db.companions).map(n=>['companion',n])];const csv='\ufeff'+rows.map(r=>r.map(csvCell).join(',')).join('\r\n'),a=document.createElement('a'),url=URL.createObjectURL(new Blob([csv],{type:'text/csv;charset=utf-8'}));a.href=url;a.download='escape-log-backup.csv';a.click();setTimeout(()=>URL.revokeObjectURL(url),1000);toast('CSVを書き出しました')}
 function parseCSV(text){const rows=[];let row=[],v='',q=false;for(let i=0;i<text.length;i++){const c=text[i];if(q){if(c==='"'&&text[i+1]==='"'){v+='"';i++}else if(c==='"')q=false;else v+=c}else if(c==='"')q=true;else if(c===','){row.push(v);v=''}else if(c==='\n'){row.push(v.replace(/\r$/,''));rows.push(row);row=[];v=''}else v+=c}if(v||row.length){row.push(v);rows.push(row)}return rows}
 async function importCSV(){
   const f=$('csvFile').files[0];if(!f)return;let rows;
@@ -2254,8 +2365,8 @@ async function importCSV(){
   const records=[],wishes=[],organizers=[],venues=[],companions=[];
   for(const a of rows.slice(1)){
     const type=val(a,'type'),title=val(a,'title');
-    if(type==='record')records.push({id:'',title,date:val(a,'date'),time:val(a,'time'),result:val(a,'result')==='success'?'success':val(a,'result')==='fail'?'fail':val(a,'result')==='done'?'done':'',eventType:val(a,'eventType'),venue:val(a,'venue'),organizer:val(a,'organizer'),companions:val(a,'companions').split('|').filter(Boolean),oneOffCompanions:val(a,'oneOffCompanions').split('|').filter(Boolean),tablemates:Number(val(a,'tablemates'))||0,participants:Number(val(a,'participants'))||0,rating:Number(val(a,'rating'))||0,comment:val(a,'comment'),privateMemo:val(a,'privateMemo'),url:val(a,'url'),price:val(a,'price')!==''?Number(val(a,'price')):'',hashtags:val(a,'hashtags'),photos:[]});
-    else if(type==='wish')wishes.push({id:'',title,date:val(a,'date'),status:val(a,'status')==='reserved'?'reserved':val(a,'status')==='wanted'?'wanted':'',memo:val(a,'memo'),price:val(a,'price'),saleAt:val(a,'saleAt'),alarmAt:val(a,'alarmAt'),saleUrl:val(a,'saleUrl'),advance:val(a,'advance')==='1',advanceTo:val(a,'advanceTo'),time:val(a,'time'),eventType:val(a,'eventType'),venue:val(a,'venue'),organizer:val(a,'organizer'),companions:val(a,'companions').split('|').filter(Boolean),oneOffCompanions:val(a,'oneOffCompanions').split('|').filter(Boolean),tablemates:Number(val(a,'tablemates'))||0,participants:Number(val(a,'participants'))||0,url:val(a,'url'),photos:[]});
+    if(type==='record')records.push({id:'',title,date:val(a,'date'),time:val(a,'time'),result:val(a,'result')==='success'?'success':val(a,'result')==='fail'?'fail':val(a,'result')==='done'?'done':'',eventType:val(a,'eventType'),venue:val(a,'venue'),organizer:val(a,'organizer'),companions:val(a,'companions').split('|').filter(Boolean),oneOffCompanions:val(a,'oneOffCompanions').split('|').filter(Boolean),tablemates:Number(val(a,'tablemates'))||0,participants:Number(val(a,'participants'))||0,rating:Number(val(a,'rating'))||0,comment:val(a,'comment'),privateMemo:val(a,'privateMemo'),url:val(a,'url'),price:val(a,'price')!==''?Number(val(a,'price')):'',hashtags:val(a,'hashtags'),favorite:val(a,'favorite')==='1',photos:[]});
+    else if(type==='wish')wishes.push({id:'',title,date:val(a,'date'),status:val(a,'status')==='reserved'?'reserved':val(a,'status')==='wanted'?'wanted':'',memo:val(a,'memo'),price:val(a,'price'),saleAt:val(a,'saleAt'),alarmAt:val(a,'alarmAt'),saleUrl:val(a,'saleUrl'),advance:val(a,'advance')==='1',advanceTo:val(a,'advanceTo'),time:val(a,'time'),eventType:val(a,'eventType'),venue:val(a,'venue'),organizer:val(a,'organizer'),companions:val(a,'companions').split('|').filter(Boolean),oneOffCompanions:val(a,'oneOffCompanions').split('|').filter(Boolean),tablemates:Number(val(a,'tablemates'))||0,participants:Number(val(a,'participants'))||0,url:val(a,'url'),periodStart:val(a,'periodStart'),periodEnd:val(a,'periodEnd'),favorite:val(a,'favorite')==='1',archived:val(a,'archived')==='1',photos:[]});
     else if(type==='organizer'&&title)organizers.push(title);else if(type==='venue'&&title)venues.push(title);else if(type==='companion'&&title)companions.push(title);
   }
   if(!records.length&&!wishes.length&&!organizers.length&&!venues.length&&!companions.length){toast('取り込めるデータがありませんでした');$('csvFile').value='';return}
