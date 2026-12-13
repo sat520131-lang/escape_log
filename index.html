@@ -1332,6 +1332,12 @@ html[data-theme="terminal"] .pill.wanted,html[data-theme="midnight"] .pill.wante
 #splash .splash-in{position:absolute;left:50%;top:46%;transform:translate(-50%,-50%);display:flex;flex-direction:column;align-items:center;gap:30px}
 #splash img{display:block;width:min(46vw,200px);aspect-ratio:1/1;height:auto;border-radius:22%;box-shadow:0 14px 34px rgba(0,0,0,.22);transform:translateZ(0)}
 #splash .splash-name{color:var(--ink);font:800 28px/1.2 var(--font-mono);letter-spacing:.08em;white-space:nowrap}
+
+/* backup reminder */
+.backup-banner{display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin:0 0 14px;padding:12px 14px;background:var(--surface);border:1px solid var(--line-strong);border-left:4px solid var(--accent);border-radius:12px;box-shadow:var(--shadow-sm);font-size:13px;line-height:1.55;color:var(--ink-2)}
+.backup-banner[hidden]{display:none}
+.backup-banner b{color:var(--ink)}
+.backup-banner .bb-actions{display:flex;gap:8px;margin-left:auto}
 </style>
 </head>
 <body>
@@ -1391,6 +1397,10 @@ html[data-theme="terminal"] .pill.wanted,html[data-theme="midnight"] .pill.wante
         <div class="stat-foot" id="successDetail">成功 0 / 0 公演</div>
         <div class="stat-prog"><i id="rateBar"></i></div>
       </div>
+    </div>
+    <div class="backup-banner" id="backupBanner" role="status" hidden>
+      <div><b>バックアップをおすすめします。</b><span id="backupBannerText"></span><br>データはこの端末の中だけに保存されています。</div>
+      <div class="bb-actions"><button type="button" class="btn small" onclick="exportBackup()">今すぐ保存</button><button type="button" class="btn light small" onclick="snoozeBackupBanner()">あとで</button></div>
     </div>
     <div class="dashgrid">
       <section class="panel">
@@ -1555,6 +1565,7 @@ html[data-theme="terminal"] .pill.wanted,html[data-theme="midnight"] .pill.wante
           <div class="toolbar"><button type="button" class="btn small" id="importReview" onclick="showImportDetails()" disabled>統合内容を確認</button></div>
         </div>
         <div class="toolbar" style="margin-top:12px"><button class="btn small" onclick="exportCSV()">CSVエクスポート</button><button class="btn small" onclick="exportBackup()">バックアップ書き出し（写真つき）</button></div>
+        <p class="hint" id="backupStatus" style="margin-top:8px"></p>
         <div id="csvPreview" class="hint"></div>
       </section>
     </div>
@@ -1764,6 +1775,7 @@ function loadDB(){
 let db=loadDB(),currentPage='dashboard',currentView='cards',wishView='cards',rating=3,newPhotos=[],wishPhotoData='',selectedWishes=new Set(),calDate=new Date(),wishFilter='all',wishTab='active';
 const $=id=>document.getElementById(id);const uid=()=>Date.now().toString(36)+Math.random().toString(36).slice(2,8);
 function esc(s=''){return String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}
+function safeHttpUrl(u){try{const x=new URL(String(u||'').trim());return /^https?:$/.test(x.protocol)?x.href:''}catch(e){return ''}}
 function stripOrphanBraceText(root){if(!root)return;const walker=document.createTreeWalker(root,NodeFilter.SHOW_TEXT);const remove=[];while(walker.nextNode()){const n=walker.currentNode;if(['{','}','｛','｝'].includes(n.nodeValue.trim()))remove.push(n)}remove.forEach(n=>n.remove())}
 function askDialog(o){return new Promise(res=>{const bk=$('dialogBack'),ok=$('dlgOk'),ca=$('dlgCancel'),inp=$('dlgInput');$('dlgMsg').textContent=o.message;inp.hidden=!o.input;inp.value='';inp.placeholder=o.placeholder||'';ok.textContent=o.okLabel||'OK';ok.className=o.danger?'btn warn':'btn';bk.classList.add('show');let done=false;const key=e=>{if(e.key==='Escape'){e.preventDefault();fin(o.input?null:false)}else if(e.key==='Enter'&&(o.input||document.activeElement===ok)){e.preventDefault();ok.click()}};const fin=v=>{if(done)return;done=true;bk.classList.remove('show');ok.onclick=ca.onclick=bk.onclick=null;document.removeEventListener('keydown',key,true);res(v)};document.addEventListener('keydown',key,true);ok.onclick=()=>fin(o.input?inp.value:true);ca.onclick=()=>fin(o.input?null:false);bk.onclick=e=>{if(e.target===bk)ca.onclick()};setTimeout(()=>(o.input?inp:ok).focus(),30)})}
 const askConfirm=(m,ok='削除する',danger=true)=>askDialog({message:m,okLabel:ok,danger});
@@ -1889,6 +1901,7 @@ function renderDashboard(){
   $('successRate').innerHTML=`${rated?rate:'—'}<span>%</span>`;
   $('successDetail').textContent=`成功 ${success} / ${rated} 公演`;
   const rb=$('rateBar');if(rb)rb.style.setProperty('--rate',rate+'%');
+  renderBackupStatus();
   const recent=[...db.records].sort((a,b)=>(b.date+(b.time||'')).localeCompare(a.date+(a.time||''))).slice(0,2);
   $('recentList').innerHTML=recent.map(x=>miniRow(x,'record')).join('')+slotRows(2-recent.length,'record');
   const wishes=(db.wishes||[]).filter(w=>!w.archived).sort((a,b)=>(wishDeadline(a)||'9999-99-99').localeCompare(wishDeadline(b)||'9999-99-99')).slice(0,2);
@@ -1978,7 +1991,7 @@ async function saveRecord(e){
 }
 function editRecord(id){const x=db.records.find(r=>r.id===id);if(!x)return;resetForm();go('register');$('editId').value=x.id;$('topPageTitle').textContent='EDIT LOG';setRegHeading('参加記録を編集');for(const k of ['title','date','time','eventUrl','comment','privateMemo'])$(k).value=x[k==='eventUrl'?'url':k]||'';$('eventType').value=x.eventType||'';$('ticketPrice').value=x.price??'';$('hashtags').value=x.hashtags||'';const r=document.querySelector(`input[name="result"][value="${x.result}"]`);if(r)r.checked=true;rating=Number(x.rating)||0;renderStars();renderMasterSelects();setMF('organizer',x.organizer||'');setMF('venue',x.venue||'');newPhotos=x.photos||[];renderPhotoPreview();renderCompanionChecks([...(x.companions||[]),...(x.oneOffCompanions||[])]);for(const [id,v] of [['tablemates',Number(x.tablemates)||0],['participants',x.participants||'']]){const el=$(id);if(v!==''&&![...el.options].some(o=>o.value==String(v))){const o=new Option(v,v);o.dataset.extra=1;el.add(o)}el.value=v}captureRecSnap()}
 let detailRecordId='';
-function showRecordDetail(id){const x=db.records.find(r=>r.id===id);if(!x)return;detailRecordId=id;$('detailXLink').href=xPostUrl(x);$('detailTitle').innerHTML=`<span class="dt">${esc(x.title)}</span>${resBadge(x.result)}`;const item=(label,value,full=false)=>`<div class="detail-item ${full?'full':''}"><div class="detail-label">${label}</div><div class="detail-value">${value||'—'}</div></div>`;const companions=[...new Set([...(x.companions||[]),...(x.oneOffCompanions||[])])];const photos=(x.photos||[]).length?`<div class="detail-photos">${x.photos.map(src=>`<img src="${src}" alt="参加時の写真">`).join('')}</div>`:'—';$('recordDetailBody').innerHTML=`<div class="detail-grid">${item('参加日・時刻',esc(x.date||'')+(x.time?' '+esc(x.time):''))}${item('公演類型',esc(x.eventType||'未設定'))}${item('参加人数',`${Number(x.participants)>0?Number(x.participants)+'人':'未入力'}`)}${item('チケット代',x.price!==''&&x.price!==undefined?'¥'+Number(x.price).toLocaleString('ja-JP'):'')}${item('主催団体',esc(x.organizer||''),true)}${item('会場・店舗',esc(x.venue||''),true)}${item('同行者',companions.length?nameList(companions):'',true)}${item('満足度',x.rating?'★'.repeat(x.rating):'未評価')}${item('公演URL',x.url?`<a href="${esc(x.url)}" target="_blank" rel="noopener">公演ページを開く</a>`:'')}${item('感想・メモ',esc(x.comment||''),true)}${tagsOf(x.hashtags).length?item('ハッシュタグ',esc(tagsOf(x.hashtags).map(t=>'#'+t).join(' ')),true):''}${x.privateMemo?`<div class="detail-item full private-memo-item"><div class="private-memo-heading"><div class="detail-label">非公開メモ</div><button type="button" class="private-memo-toggle" id="privateMemoToggle" aria-expanded="false" onclick="togglePrivateMemo()">非公開メモを表示</button></div><div class="detail-value private-memo-content" id="privateMemoContent" hidden>${esc(x.privateMemo)}</div></div>`:''}<div class="detail-item full"><div class="detail-label">写真・スクリーンショット</div>${photos}</div></div>`;$('recordDetailModal').classList.add('show')}
+function showRecordDetail(id){const x=db.records.find(r=>r.id===id);if(!x)return;detailRecordId=id;$('detailXLink').href=xPostUrl(x);$('detailTitle').innerHTML=`<span class="dt">${esc(x.title)}</span>${resBadge(x.result)}`;const item=(label,value,full=false)=>`<div class="detail-item ${full?'full':''}"><div class="detail-label">${label}</div><div class="detail-value">${value||'—'}</div></div>`;const companions=[...new Set([...(x.companions||[]),...(x.oneOffCompanions||[])])];const photos=(x.photos||[]).length?`<div class="detail-photos">${x.photos.map(src=>`<img src="${src}" alt="参加時の写真">`).join('')}</div>`:'—';$('recordDetailBody').innerHTML=`<div class="detail-grid">${item('参加日・時刻',esc(x.date||'')+(x.time?' '+esc(x.time):''))}${item('公演類型',esc(x.eventType||'未設定'))}${item('参加人数',`${Number(x.participants)>0?Number(x.participants)+'人':'未入力'}`)}${item('チケット代',x.price!==''&&x.price!==undefined?'¥'+Number(x.price).toLocaleString('ja-JP'):'')}${item('主催団体',esc(x.organizer||''),true)}${item('会場・店舗',esc(x.venue||''),true)}${item('同行者',companions.length?nameList(companions):'',true)}${item('満足度',x.rating?'★'.repeat(x.rating):'未評価')}${item('公演URL',safeHttpUrl(x.url)?`<a href="${esc(safeHttpUrl(x.url))}" target="_blank" rel="noopener">公演ページを開く</a>`:'')}${item('感想・メモ',esc(x.comment||''),true)}${tagsOf(x.hashtags).length?item('ハッシュタグ',esc(tagsOf(x.hashtags).map(t=>'#'+t).join(' ')),true):''}${x.privateMemo?`<div class="detail-item full private-memo-item"><div class="private-memo-heading"><div class="detail-label">非公開メモ</div><button type="button" class="private-memo-toggle" id="privateMemoToggle" aria-expanded="false" onclick="togglePrivateMemo()">非公開メモを表示</button></div><div class="detail-value private-memo-content" id="privateMemoContent" hidden>${esc(x.privateMemo)}</div></div>`:''}<div class="detail-item full"><div class="detail-label">写真・スクリーンショット</div>${photos}</div></div>`;$('recordDetailModal').classList.add('show')}
 function togglePrivateMemo(){const content=$('privateMemoContent'),button=$('privateMemoToggle');if(!content||!button)return;const willShow=content.hidden;content.hidden=!willShow;button.textContent=willShow?'非公開メモを非表示':'非公開メモを表示';button.setAttribute('aria-expanded',String(willShow))}
 const tagsOf=v=>String(v||'').split(/[\s,、，]+/).map(t=>t.replace(/^[#＃]+/,'')).filter(Boolean);
 const X_DEFAULT_TPL='{date} \n「{title}」に行ってきた！\n{comment}';
@@ -2005,9 +2018,33 @@ async function exportBackup(){
   const blob=new Blob([JSON.stringify({app:'escape-log',version:1,exportedAt:new Date().toISOString(),data:db})],{type:'application/json'});
   const a=document.createElement('a'),u=URL.createObjectURL(blob);
   a.href=u;a.download='escape-log-backup-'+stamp+'.json';document.body.appendChild(a);a.click();a.remove();
-  setTimeout(()=>URL.revokeObjectURL(u),3000);
+  setTimeout(()=>URL.revokeObjectURL(u),60000);
+  bkWrite();renderBackupStatus();
   toast('バックアップ（写真つき）を書き出しました');
 }
+const BK_KEY='escapeLogLastBackup',BK_SNOOZE='escapeLogBackupSnooze';
+function bkRead(){try{const v=JSON.parse(localStorage.getItem(BK_KEY)||'null');return v&&typeof v.at==='string'?v:null}catch(e){return null}}
+function bkWrite(){try{localStorage.setItem(BK_KEY,JSON.stringify({at:new Date().toISOString(),n:db.records.length+db.wishes.length}));localStorage.removeItem(BK_SNOOZE)}catch(e){}}
+function bkDays(iso){const t=Date.parse(iso);return isNaN(t)?Infinity:Math.max(0,Math.floor((Date.now()-t)/86400000))}
+function backupNeeds(){
+  const total=db.records.length+db.wishes.length;
+  if(!total)return '';
+  const b=bkRead();
+  if(!b)return 'まだ一度も書き出していません。';
+  const d=bkDays(b.at),added=Math.max(0,total-(Number(b.n)||0));
+  if(d>=30)return `前回から${d}日たっています。`;
+  if(added>=5)return `前回のあとに${added}件増えました。`;
+  return '';
+}
+function renderBackupStatus(){
+  const b=bkRead(),st=$('backupStatus');
+  if(st)st.textContent=b?`最終バックアップ：${new Date(b.at).toLocaleDateString('ja-JP')}（${bkDays(b.at)===0?'今日':bkDays(b.at)+'日前'}）`:'最終バックアップ：まだありません';
+  const bn=$('backupBanner');if(!bn)return;
+  let snoozed=false;try{snoozed=Date.now()<Number(localStorage.getItem(BK_SNOOZE)||0)}catch(e){}
+  const why=backupNeeds();
+  if(why&&!snoozed){$('backupBannerText').textContent=why;bn.hidden=false}else bn.hidden=true;
+}
+function snoozeBackupBanner(){try{localStorage.setItem(BK_SNOOZE,String(Date.now()+7*86400000))}catch(e){}renderBackupStatus()}
 function validateBackupData(d){
   if(!d||typeof d!=='object'||Array.isArray(d))return 'バックアップの形式が正しくありません。';
   for(const key of ['records','wishes','organizers','venues','companions']){
@@ -2101,6 +2138,7 @@ async function importBackup(input){
   const f=input.files&&input.files[0];input.value='';if(!f)return;if(f.size>MAX_BACKUP_BYTES){toast('バックアップは150MB以下のファイルを選択してください');return}
   let obj;try{obj=JSON.parse(await f.text())}catch(e){toast('バックアップファイルを読み込めませんでした');return}
   const d=obj&&obj.data?obj.data:obj,problem=validateBackupData(d);if(problem){toast(problem);return}
+  for(const list of [d.records,d.wishes])(list||[]).forEach(x=>{for(const k of ['url','saleUrl'])if(typeof x[k]==='string'&&x[k]&&!safeHttpUrl(x[k]))x[k]=''});
   openImportPreview({...d,records:d.records||[],wishes:d.wishes||[],organizers:d.organizers||[],venues:d.venues||[],companions:d.companions||[]},'JSONバックアップ');
 }
 
@@ -2142,7 +2180,7 @@ async function deleteRecord(id){
 }
 
 async function addMaster(key,inputId){const v=$(inputId).value.trim();if(!v)return;if(db[key].includes(v)){toast('すでに登録されています');return}if(!await commitDBChange(()=>{db[key].push(v)}))return;$(inputId).value='';renderSettings();renderMasterSelects();toast('登録しました')}
-function renderSettings(){for(const [key,id] of [['organizers','organizerList'],['venues','venueList']])$(id).innerHTML=db[key].length?sortJa(db[key]).map(v=>`<div class="master-item"><span>${esc(v)}</span><button class="iconbtn" aria-label="削除" title="削除" onclick="removeMasterEncoded('${key}','${encodeURIComponent(v)}')">×</button></div>`).join(''):'<span class="hint">まだ登録されていません</span>';renderSettingsCompanions()}
+function renderSettings(){renderBackupStatus();for(const [key,id] of [['organizers','organizerList'],['venues','venueList']])$(id).innerHTML=db[key].length?sortJa(db[key]).map(v=>`<div class="master-item"><span>${esc(v)}</span><button class="iconbtn" aria-label="削除" title="削除" onclick="removeMasterEncoded('${key}','${encodeURIComponent(v)}')">×</button></div>`).join(''):'<span class="hint">まだ登録されていません</span>';renderSettingsCompanions()}
 function removeMasterEncoded(key,v){removeMaster(key,decodeURIComponent(v))}
 async function removeMaster(key,v){if(!await askConfirm(`「${v}」を選択肢から削除しますか？過去の記録には残ります。`))return;const idx=db[key].indexOf(v);if(!await commitDBChange(()=>{db[key]=db[key].filter(x=>x!==v)}))return;renderSettings();renderMasterSelects();showUndo(`「${v}」を削除しました`,async()=>{if(!db[key].includes(v)&&await commitDBChange(()=>{db[key].splice(Math.min(idx,db[key].length),0,v)}))refreshAll()})}
 async function addCompanionFromSettings(){const v=$('settingsCompanion').value.trim();if(!v)return;if(db.companions.includes(v)){toast('登録済みです');return}if(!await commitDBChange(()=>{db.companions.push(v)}))return;$('settingsCompanion').value='';renderSettings();renderCompanionChecks()}
@@ -2191,7 +2229,7 @@ function renderWishCompanionChecks(selected=[]){wishSelectedComp=new Set(selecte
 function toggleWishCompanion(e){const c=decodeURIComponent(e),other=parseNames($('wishOtherCompanions').value);wishSelectedComp.has(c)?wishSelectedComp.delete(c):wishSelectedComp.add(c);renderWishCompanionChecks([...wishSelectedComp,...other])}
 function renderWishPhotoPreview(){$('wishPhotoPreview').innerHTML=wishPhotos.map((p,i)=>`<div class="photo-wrap"><img src="${p}" alt="添付した写真"><button type="button" aria-label="写真を削除" onclick="removeWishPhoto(${i})">×</button></div>`).join('')}
 async function removeWishPhoto(i){if(!await askConfirm('この写真を削除しますか？'))return;wishPhotos.splice(i,1);renderWishPhotoPreview()}
-function showWishDetail(id){const w=db.wishes.find(x=>x.id===id);if(!w)return;detailWishId=id;$('wishDetailEyebrow').textContent=w.archived?'PAST PERFORMANCES':'UPCOMING & WANTED';$('wishDetailTitle').innerHTML=`<span class="dt">${esc(w.title)}</span>${w.status==='reserved'?'<span class="pill reserved">購入済み</span>':''}`;const item=(l,v,full)=>`<div class="detail-item ${full?'full':''}"><div class="detail-label">${l}</div><div class="detail-value">${v||'—'}</div></div>`,price=w.price!==''&&w.price!==undefined?'¥'+Number(w.price).toLocaleString('ja-JP'):'',comps=[...new Set([...(w.companions||[]),...(w.oneOffCompanions||[])])],photos=w.photos&&w.photos.length?w.photos:(wishCover(w)?[wishCover(w)]:[]),link=(u,t)=>u?`<a href="${esc(u)}" target="_blank" rel="noopener">${t}</a>`:'';$('wishDetailBody').innerHTML=`<div class="detail-grid">${item('参加予定日・時刻',esc(w.date||'日程未定')+(w.time?' '+esc(w.time):''))}${item('公演期間',(w.periodStart||w.periodEnd)?esc((w.periodStart||'')+' 〜 '+(w.periodEnd||'')):'')}${item('公演類型',esc(w.eventType||'未設定'))}${item('参加予定人数',Number(w.participants)>0?Number(w.participants)+'人':'未入力')}${item('チケット代',esc(price))}${w.advance?item('立替',`<span class="red">${esc(w.advanceTo||'あり')}</span>`):''}${item('主催団体',esc(w.organizer||''),true)}${item('会場・店舗',esc(w.venue||''),true)}${item('同行予定者',comps.length?nameList(comps):'',true)}${item('公演URL',link(w.url,'公演ページを開く'))}${item('チケット発売日時',esc(fmtDT(w.saleAt)))}${item('アラーム',esc(fmtDT(w.alarmAt)))}${item('チケット販売ページ',link(w.saleUrl,'販売ページを開く'))}${item('メモ',esc(w.memo||''),true)}<div class="detail-item full"><div class="detail-label">写真・スクリーンショット</div>${photos.length?`<div class="detail-photos">${photos.map(src=>`<img src="${src}" alt="">`).join('')}</div>`:'<div class="detail-value">—</div>'}</div></div>`;$('wishDetailModal').classList.add('show')}
+function showWishDetail(id){const w=db.wishes.find(x=>x.id===id);if(!w)return;detailWishId=id;$('wishDetailEyebrow').textContent=w.archived?'PAST PERFORMANCES':'UPCOMING & WANTED';$('wishDetailTitle').innerHTML=`<span class="dt">${esc(w.title)}</span>${w.status==='reserved'?'<span class="pill reserved">購入済み</span>':''}`;const item=(l,v,full)=>`<div class="detail-item ${full?'full':''}"><div class="detail-label">${l}</div><div class="detail-value">${v||'—'}</div></div>`,price=w.price!==''&&w.price!==undefined?'¥'+Number(w.price).toLocaleString('ja-JP'):'',comps=[...new Set([...(w.companions||[]),...(w.oneOffCompanions||[])])],photos=w.photos&&w.photos.length?w.photos:(wishCover(w)?[wishCover(w)]:[]),link=(u,t)=>{const h=safeHttpUrl(u);return h?`<a href="${esc(h)}" target="_blank" rel="noopener">${t}</a>`:''};$('wishDetailBody').innerHTML=`<div class="detail-grid">${item('参加予定日・時刻',esc(w.date||'日程未定')+(w.time?' '+esc(w.time):''))}${item('公演期間',(w.periodStart||w.periodEnd)?esc((w.periodStart||'')+' 〜 '+(w.periodEnd||'')):'')}${item('公演類型',esc(w.eventType||'未設定'))}${item('参加予定人数',Number(w.participants)>0?Number(w.participants)+'人':'未入力')}${item('チケット代',esc(price))}${w.advance?item('立替',`<span class="red">${esc(w.advanceTo||'あり')}</span>`):''}${item('主催団体',esc(w.organizer||''),true)}${item('会場・店舗',esc(w.venue||''),true)}${item('同行予定者',comps.length?nameList(comps):'',true)}${item('公演URL',link(w.url,'公演ページを開く'))}${item('チケット発売日時',esc(fmtDT(w.saleAt)))}${item('アラーム',esc(fmtDT(w.alarmAt)))}${item('チケット販売ページ',link(w.saleUrl,'販売ページを開く'))}${item('メモ',esc(w.memo||''),true)}<div class="detail-item full"><div class="detail-label">写真・スクリーンショット</div>${photos.length?`<div class="detail-photos">${photos.map(src=>`<img src="${src}" alt="">`).join('')}</div>`:'<div class="detail-value">—</div>'}</div></div>`;$('wishDetailModal').classList.add('show')}
 function closeWishDetail(){$('wishDetailModal').classList.remove('show')}
 function editWishFromDetail(){const id=detailWishId;closeWishDetail();openWishModal(id)}
 async function deleteWishFromDetail(){const id=detailWishId;await deleteWish(id);closeWishDetail()}
