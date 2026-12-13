@@ -1332,12 +1332,6 @@ html[data-theme="terminal"] .pill.wanted,html[data-theme="midnight"] .pill.wante
 #splash .splash-in{position:absolute;left:50%;top:46%;transform:translate(-50%,-50%);display:flex;flex-direction:column;align-items:center;gap:30px}
 #splash img{display:block;width:min(46vw,200px);aspect-ratio:1/1;height:auto;border-radius:22%;box-shadow:0 14px 34px rgba(0,0,0,.22);transform:translateZ(0)}
 #splash .splash-name{color:var(--ink);font:800 28px/1.2 var(--font-mono);letter-spacing:.08em;white-space:nowrap}
-
-/* backup reminder */
-.backup-banner{display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin:0 0 14px;padding:12px 14px;background:var(--surface);border:1px solid var(--line-strong);border-left:4px solid var(--accent);border-radius:12px;box-shadow:var(--shadow-sm);font-size:13px;line-height:1.55;color:var(--ink-2)}
-.backup-banner[hidden]{display:none}
-.backup-banner b{color:var(--ink)}
-.backup-banner .bb-actions{display:flex;gap:8px;margin-left:auto}
 </style>
 </head>
 <body>
@@ -1397,10 +1391,6 @@ html[data-theme="terminal"] .pill.wanted,html[data-theme="midnight"] .pill.wante
         <div class="stat-foot" id="successDetail">成功 0 / 0 公演</div>
         <div class="stat-prog"><i id="rateBar"></i></div>
       </div>
-    </div>
-    <div class="backup-banner" id="backupBanner" role="status" hidden>
-      <div><b>バックアップをおすすめします。</b><span id="backupBannerText"></span><br>データはこの端末の中だけに保存されています。</div>
-      <div class="bb-actions"><button type="button" class="btn small" onclick="exportBackup()">今すぐ保存</button><button type="button" class="btn light small" onclick="snoozeBackupBanner()">あとで</button></div>
     </div>
     <div class="dashgrid">
       <section class="panel">
@@ -1777,7 +1767,7 @@ const $=id=>document.getElementById(id);const uid=()=>Date.now().toString(36)+Ma
 function esc(s=''){return String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}
 function safeHttpUrl(u){try{const x=new URL(String(u||'').trim());return /^https?:$/.test(x.protocol)?x.href:''}catch(e){return ''}}
 function stripOrphanBraceText(root){if(!root)return;const walker=document.createTreeWalker(root,NodeFilter.SHOW_TEXT);const remove=[];while(walker.nextNode()){const n=walker.currentNode;if(['{','}','｛','｝'].includes(n.nodeValue.trim()))remove.push(n)}remove.forEach(n=>n.remove())}
-function askDialog(o){return new Promise(res=>{const bk=$('dialogBack'),ok=$('dlgOk'),ca=$('dlgCancel'),inp=$('dlgInput');$('dlgMsg').textContent=o.message;inp.hidden=!o.input;inp.value='';inp.placeholder=o.placeholder||'';ok.textContent=o.okLabel||'OK';ok.className=o.danger?'btn warn':'btn';bk.classList.add('show');let done=false;const key=e=>{if(e.key==='Escape'){e.preventDefault();fin(o.input?null:false)}else if(e.key==='Enter'&&(o.input||document.activeElement===ok)){e.preventDefault();ok.click()}};const fin=v=>{if(done)return;done=true;bk.classList.remove('show');ok.onclick=ca.onclick=bk.onclick=null;document.removeEventListener('keydown',key,true);res(v)};document.addEventListener('keydown',key,true);ok.onclick=()=>fin(o.input?inp.value:true);ca.onclick=()=>fin(o.input?null:false);bk.onclick=e=>{if(e.target===bk)ca.onclick()};setTimeout(()=>(o.input?inp:ok).focus(),30)})}
+function askDialog(o){return new Promise(res=>{const bk=$('dialogBack'),ok=$('dlgOk'),ca=$('dlgCancel'),inp=$('dlgInput');$('dlgMsg').textContent=o.message;inp.hidden=!o.input;inp.value='';inp.placeholder=o.placeholder||'';ok.textContent=o.okLabel||'OK';ca.textContent=o.cancelLabel||'キャンセル';ok.className=o.danger?'btn warn':'btn';bk.classList.add('show');let done=false;const key=e=>{if(e.key==='Escape'){e.preventDefault();fin(o.input?null:false)}else if(e.key==='Enter'&&(o.input||document.activeElement===ok)){e.preventDefault();ok.click()}};const fin=v=>{if(done)return;done=true;bk.classList.remove('show');ok.onclick=ca.onclick=bk.onclick=null;document.removeEventListener('keydown',key,true);res(v)};document.addEventListener('keydown',key,true);ok.onclick=()=>fin(o.input?inp.value:true);ca.onclick=()=>fin(o.input?null:false);bk.onclick=e=>{if(e.target===bk)ca.onclick()};setTimeout(()=>(o.input?inp:ok).focus(),30)})}
 const askConfirm=(m,ok='削除する',danger=true)=>askDialog({message:m,okLabel:ok,danger});
 const askText=(m,ph='')=>askDialog({message:m,input:true,placeholder:ph,okLabel:'追加'});
 let storageWarned=false;let idbTimer=null;
@@ -2039,12 +2029,20 @@ function backupNeeds(){
 function renderBackupStatus(){
   const b=bkRead(),st=$('backupStatus');
   if(st)st.textContent=b?`最終バックアップ：${new Date(b.at).toLocaleDateString('ja-JP')}（${bkDays(b.at)===0?'今日':bkDays(b.at)+'日前'}）`:'最終バックアップ：まだありません';
-  const bn=$('backupBanner');if(!bn)return;
-  let snoozed=false;try{snoozed=Date.now()<Number(localStorage.getItem(BK_SNOOZE)||0)}catch(e){}
-  const why=backupNeeds();
-  if(why&&!snoozed){$('backupBannerText').textContent=why;bn.hidden=false}else bn.hidden=true;
 }
-function snoozeBackupBanner(){try{localStorage.setItem(BK_SNOOZE,String(Date.now()+7*86400000))}catch(e){}renderBackupStatus()}
+let bkPrompted=false;
+async function maybePromptBackup(tries=0){
+  if(bkPrompted||window.__BOOT_ERROR)return;
+  const why=backupNeeds();if(!why)return;
+  try{if(Date.now()<Number(localStorage.getItem(BK_SNOOZE)||0))return}catch(e){}
+  const sp=$('splash');
+  const busy=(sp&&document.body.contains(sp)&&!sp.classList.contains('hide'))||document.querySelector('.modalback.show')||$('dialogBack').classList.contains('show');
+  if(busy){if(tries<12)setTimeout(()=>maybePromptBackup(tries+1),700);return}
+  bkPrompted=true;
+  const ok=await askDialog({message:`バックアップをおすすめします。\n${why}\nデータはこの端末の中だけに保存されています。`,okLabel:'今すぐ保存',cancelLabel:'あとで'});
+  if(ok)exportBackup();
+  else{try{localStorage.setItem(BK_SNOOZE,String(Date.now()+7*86400000))}catch(e){}}
+}
 function validateBackupData(d){
   if(!d||typeof d!=='object'||Array.isArray(d))return 'バックアップの形式が正しくありません。';
   for(const key of ['records','wishes','organizers','venues','companions']){
@@ -2346,7 +2344,7 @@ async function importCSV(){
 
 function fillNums(id,from,blank){let h=blank?'<option value="">選択</option>':'';for(let i=from;i<=20;i++)h+=`<option value="${i}"${i===0?' selected':''}>${i}</option>`;$(id).innerHTML=h}
 fillNums('participants',1,true);fillNums('tablemates',0,false);wheelInit('time');wheelInit('wishTime');fillNums('wishParticipants',1,true);fillNums('wishTablemates',0,false);$('wishType').innerHTML=$('eventType').innerHTML;
-$('date').value=new Date().toLocaleDateString('sv-SE');document.body.classList.add('home-active');renderDashboard();renderHistory();renderWishes();renderSettings();renderMasterSelects();renderCompanionChecks();renderStars();
+$('date').value=new Date().toLocaleDateString('sv-SE');document.body.classList.add('home-active');renderDashboard();renderHistory();renderWishes();renderSettings();renderMasterSelects();renderCompanionChecks();renderStars();setTimeout(maybePromptBackup,1500);
 if(window.__BOOT_ERROR){const notice=document.createElement('div');notice.setAttribute('role','alert');notice.style.cssText='position:fixed;z-index:99999;top:0;left:0;right:0;padding:14px 16px;background:#7f1d1d;color:#fff;font-size:13px;font-weight:700;line-height:1.55;box-shadow:0 3px 14px rgba(0,0,0,.25)';notice.textContent=window.__BOOT_ERROR+' データの上書きを防ぐため、保存・編集を停止しています。ブラウザの保存領域を消去せず、元データの確認を行ってください。';document.body.appendChild(notice)}else if(window.__BOOT_WARNING){toast(window.__BOOT_WARNING)}
 
 hFilter={ym:'',res:'',type:'',comp:''};
